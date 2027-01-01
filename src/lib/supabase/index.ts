@@ -1,3 +1,8 @@
+export {
+  createBrowserSupabaseClient,
+  isConfiguredSupabaseEnv,
+  isSupabaseConfigured,
+} from "./browser";
 export { createPublicSupabaseClient } from "./public-client";
 export {
   getPublicCampSettings,

@@ -45,7 +45,7 @@ BEGIN
     (v_student_c_uid, 'authenticated', 'authenticated', 'student_c@students.ingenium.internal')
   ON CONFLICT (id) DO NOTHING;
 
-  -- Profiles
+  -- Profiles (DO UPDATE ensures fixture roles override on_auth_user_created's default 'parent')
   INSERT INTO public.profiles (id, role, full_name, email, phone)
   VALUES
     (v_staff_uid,     'staff',   'RLS Staff Tester',  'rls-staff@ingenium.test',  '555-0100'),
@@ -54,7 +54,11 @@ BEGIN
     (v_student_a_uid, 'student', 'RLS Student A',     'student_a@students.ingenium.internal', NULL),
     (v_student_b_uid, 'student', 'RLS Student B',     'student_b@students.ingenium.internal', NULL),
     (v_student_c_uid, 'student', 'RLS Student C',     'student_c@students.ingenium.internal', NULL)
-  ON CONFLICT (id) DO NOTHING;
+  ON CONFLICT (id) DO UPDATE SET
+    role = EXCLUDED.role,
+    full_name = EXCLUDED.full_name,
+    email = EXCLUDED.email,
+    phone = EXCLUDED.phone;
 
   -- Divisions
   INSERT INTO public.divisions (camp_year, slug, name, recommended_grades, capacity, classroom_link, classroom_code, sort_order)

@@ -1,7 +1,7 @@
 # PROGRESS.md — Ingenium Science Academy Work Tracker
 
-**Current status:** 🟢 Phase 2 / J6 (Public Marketing Pages) complete & verified (J1–J4 & J6 verified)
-**Current phase:** Phase 2 complete — ready for J5 (Auth & Roles) & remaining 5 Week 2 Nano Banana subjects
+**Current status:** 🟢 Phase 4 / J5 (Authentication & Roles) complete & verified (J1–J6 verified; live Supabase auth sign-in testing awaits owner Supabase project setup)
+**Current phase:** Phase 4 — Auth & Registration (J5 complete; ready for J7 Registration & J8 Staff Dashboard)
 **Last updated:** 2026-12-31
 
 Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
@@ -9,8 +9,8 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 ---
 
 ## Now / Next / Blockers
-- **Now:** J6 — Public Marketing Pages complete & verified (`/`, `/about`, `/curriculum`, `/faq`, `/contact`, `/donate`, `/api/contact`, `/sitemap.xml`, `/robots.txt`, R3F 3D Atom Hero + Nano Banana fallback, ET/local time zone display, Scientist Quiz, interactive flip timeline)
-- **Next:** J5 (Auth & Roles) → J7 (Registration) → J8/J9/J10 (Dashboards); retry the 5 Week 2 Nano Banana subject illustrations once quota resets; run live `supabase db reset` + `rls_tests.sql` once Docker Desktop & Supabase CLI are set up
+- **Now:** J5 — Authentication & Roles complete & verified (Supabase browser/server/admin clients, Next.js 16 `src/proxy.ts` role & approval guard, hardened `handle_new_auth_user()` trigger + `bootstrap-first-staff.sql`, rate-limited server-side student username login, SHA-256 staff invites, split-screen `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/auth/invite`, `/pending-approval`, and role-guarded dashboard shells; live auth sign-in testing awaits owner Supabase project setup)
+- **Next:** J7 (Multi-step Registration Wizard) → J8/J9/J10 (Dashboards); retry the 5 Week 2 Nano Banana subject illustrations once quota resets; run live `supabase db reset`, `rls_tests.sql`, and live auth tests once owner Supabase / Docker setup is ready
 - **Blockers / needed from owner (to finish J1 remote items & J3 Week 2 images):**
   - **Nano Banana quota (`429 RESOURCE_EXHAUSTED`, resets ~11:30 PM ET 2026-12-31):** The 5 Week 2 Apply subject illustrations (`medicine-health`, `materials-food`, `engineering-robotics`, `climate-environment`, `space-exploration`) are on hold. **Owner rule:** only Nano Banana images are allowed — do NOT include custom 3D/code-rendered stand-ins.
   - **GitHub:** Create remote repository and push local repo (`git remote add origin ...` + `git push -u origin main`)
@@ -54,9 +54,9 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 - [!] J4 (local runtime — owner): Run live `supabase start` / `supabase db reset` and `psql ... -f supabase/tests/rls_tests.sql` once Docker Desktop & Supabase CLI are available
 
 ### Phase 4 — Auth & registration
-- [ ] Parent sign-up/login, student username login
-- [ ] Multi-step registration wizard
-- [ ] Parent dashboard
+- [x] J5: Parent sign-up/login, student username login, staff invites, password resets, and role-based route protection (live auth sign-in testing awaits owner Supabase project setup)
+- [ ] J7: Multi-step registration wizard
+- [ ] J9: Parent dashboard
 
 ### Phase 5 — Staff dashboard
 - [ ] Registrations (approve / waitlist / CSV export)
@@ -105,6 +105,8 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 | 2026-12-31 | J4 swarm (`db-architect` + `scaffold` + `infra` + `verifier`) | Completed and verified J4 (Database, Security Rules & Seed Data): `supabase/config.toml`, 3 SQL migrations (17 tables, 5 enums, 6 `SECURITY DEFINER` helpers, RLS on all 17 tables, 3 safe public views, 2 approved-only RPCs, 3 storage buckets), idempotent `supabase/seed.sql`, transactional `supabase/tests/rls_tests.sql`, `scripts/verify-db-sql.mjs` (`db:verify` 20/20), and strict `src/types/database.ts` + `src/types/index.ts`. Passed `db:verify`, `format:check`, `lint`, `typecheck`, and `build` (all exit 0); live `supabase db reset` + `rls_tests.sql` execution awaits Docker Desktop / Supabase CLI |
 | 2026-12-31 | J6 swarm (`infra`) | Started J6 (Public Marketing Pages): marked Phase 2 / J6 `[~]` in progress in `PROGRESS.md`; standing by for `@verifier` gate completion before final update & J6 git checkpoint commit |
 | 2026-12-31 | J6 swarm (`scaffold` + `visuals` + `marketing-pages` + `visual-qa` + `verifier` + `infra`) | Completed and verified J6 (Public Marketing Pages): public Supabase data layer + seed fallback (zero hard-coded camp data or leaked links), ET + local `SessionTimeRange` & registration window logic, Zod + honeypot + rate-limited `/api/contact`, `sitemap.ts` & `robots.ts`, interactive R3F 3D Atom Hero w/ reduced-motion & WebGL Nano Banana fallback, `FlipCountdown`, `ScientistQuiz`, and all 6 public pages (`/`, `/about`, `/curriculum`, `/faq`, `/contact`, `/donate`). Passed visual QA 18/18 route×viewport checks + reduced motion + WebGL fallback, `format:check`, `lint`, `typecheck`, `build`, and live HTTP/API smoke tests |
+| 2026-12-31 | J5 swarm (`infra`) | Started J5 (Authentication & Roles): marked Phase 4 / J5 `[~]` in progress in `PROGRESS.md`; standing by for `@db-architect` auth trigger check and `@verifier` gate completion |
+| 2026-12-31 | J5 swarm (`db-architect` + `scaffold` + `visuals` + `visual-qa` + `verifier` + `infra`) | Completed and verified J5 (Authentication & Roles): migration `20270101000004_auth_triggers.sql` (`handle_new_auth_user()` hard-coding `role = 'parent'`), `supabase/bootstrap-first-staff.sql`, Supabase browser/server/admin clients, Next.js 16 `src/proxy.ts` role & approval guard, rate-limited `/api/auth/student-login` & `/api/auth/staff-invite/accept`, `/auth/callback`, `/auth/signout`, split-screen `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/auth/invite`, `/pending-approval`, and role-guarded `/student`, `/parent`, `/staff` shells. Passed `db:verify` 24/24, bundle leak scan (43/43 chunks clean), `format:check`, `lint`, `typecheck`, `build` (26/26), live route/API smoke tests, and visual QA 18/18 (live sign-in testing awaits owner Supabase setup) |
 
 ---
 

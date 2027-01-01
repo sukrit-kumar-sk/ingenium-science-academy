@@ -148,6 +148,7 @@ function checkSqlSyntaxBalance(relPath, sql) {
 const configToml = readRequired("supabase/config.toml");
 const seedSql = readRequired("supabase/seed.sql");
 const rlsTestsSql = readRequired("supabase/tests/rls_tests.sql");
+const bootstrapStaffSql = readRequired("supabase/bootstrap-first-staff.sql");
 const databaseTs = readRequired("src/types/database.ts");
 
 const migrationsDir = path.join(ROOT, "supabase/migrations");
@@ -158,9 +159,9 @@ const migrationFiles = fs.existsSync(migrationsDir)
       .sort()
   : [];
 
-if (migrationFiles.length < 3) {
+if (migrationFiles.length < 4) {
   fail(
-    `Expected at least 3 SQL migrations in supabase/migrations/, found ${migrationFiles.length}`
+    `Expected at least 4 SQL migrations in supabase/migrations/, found ${migrationFiles.length}`
   );
 } else {
   pass(`Found ${migrationFiles.length} SQL migrations in supabase/migrations/`);
@@ -179,6 +180,19 @@ for (const file of migrationFiles) {
 if (seedSql !== null) checkSqlSyntaxBalance("supabase/seed.sql", seedSql);
 if (rlsTestsSql !== null)
   checkSqlSyntaxBalance("supabase/tests/rls_tests.sql", rlsTestsSql);
+if (bootstrapStaffSql !== null) {
+  checkSqlSyntaxBalance(
+    "supabase/bootstrap-first-staff.sql",
+    bootstrapStaffSql
+  );
+  if (/@(?:gmail|yahoo|outlook|hotmail|icloud)\.com/i.test(bootstrapStaffSql)) {
+    fail(
+      "PRIVACY VIOLATION: supabase/bootstrap-first-staff.sql contains a real personal email domain"
+    );
+  } else {
+    pass("supabase/bootstrap-first-staff.sql uses placeholder email only");
+  }
+}
 
 // -----------------------------------------------------------------------------
 // 2. Verify supabase/config.toml
@@ -427,6 +441,29 @@ if (
   );
 } else {
   pass("get_approved_student_sessions() enforces status = 'approved'");
+}
+
+// 4g-2. handle_new_auth_user() hard-codes role = 'parent' and ignores client role metadata
+const authTriggerMatch = allMigrationsSql.match(
+  /FUNCTION\s+public\.handle_new_auth_user\(\)[\s\S]*?\$\$([\s\S]*?)\$\$/i
+);
+if (!authTriggerMatch) {
+  fail("Missing public.handle_new_auth_user() auth trigger function");
+} else {
+  const triggerBodyNoComments = authTriggerMatch[1].replace(/--.*$/gm, "");
+  if (!/'parent'(?:::public\.user_role)?/i.test(triggerBodyNoComments)) {
+    fail(
+      "SECURITY VIOLATION: handle_new_auth_user() must hard-code 'parent' role"
+    );
+  } else if (/raw_user_meta_data\s*->>\s*'role'/i.test(triggerBodyNoComments)) {
+    fail(
+      "SECURITY VIOLATION: handle_new_auth_user() must NEVER read role from raw_user_meta_data"
+    );
+  } else {
+    pass(
+      "handle_new_auth_user() hard-codes 'parent' role and ignores client role metadata"
+    );
+  }
 }
 
 // 4h. Storage buckets (homework-uploads private, teacher-photos public, subject-images public)
