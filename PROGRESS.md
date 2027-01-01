@@ -1,7 +1,7 @@
 # PROGRESS.md — Ingenium Science Academy Work Tracker
 
-**Current status:** 🟢 Jobs 9 & 10 (Parent & Student Dashboards) complete & verified (J1–J10 verified!)
-**Current phase:** Ready for J11 (Homework), J12 (Attendance, Badges & Certificate PDF), and J13 (Emails)
+**Current status:** 🔵 Jobs 11 & 12 (Homework System + Attendance, Badges, XP & Certificate PDF) in progress (J1–J10 committed at `34869ed`)
+**Current phase:** Phase 6/7 — Homework (J11) & Gamification/Attendance/PDF (J12) in progress
 **Last updated:** 2027-01-01
 
 Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
@@ -9,8 +9,8 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 ---
 
 ## Now / Next / Blockers
-- **Now:** J9 (Parent Portal `/parent`) & J10 (Student Mission Control `/student`, `/student/homework`, `/student/badges`, `/student/recordings`) complete & verified!
-- **Next:** J11 (Homework submission, quiz builder & grading split view), J12 (Attendance grid, badge engine & Certificate PDF), and J13 (Resend emails); run live `supabase db reset`, `rls_tests.sql`, and live auth/dashboard tests once owner Supabase / Docker setup is ready
+- **Now:** J11 (Homework quizzes, private signed-URL uploads & staff split-view grading) & J12 (10-day attendance grid, badge/XP engine, celebrations & landscape PDF certificate) in progress
+- **Next:** Complete & verify J11/J12 + checkpoint commit, then J13 (Resend emails), J14 (QA/security/Lighthouse), and J15 (Launch & handoff); run live `supabase db reset`, `rls_tests.sql`, and live E2E tests once owner Supabase / Docker setup is ready
 - **Blockers / needed from owner (external accounts & approvals):**
   - **Code of Conduct approval:** Review & approve draft `docs/CODE_OF_CONDUCT.md` before registration opens.
   - **GitHub:** Create remote repository and push local repo (`git remote add origin ...` + `git push -u origin main`)
@@ -65,13 +65,13 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 
 ### Phase 6 — Student dashboard
 - [x] J10: Today card + Join Class / Open Classroom, mission map, time-travel preview, homework list, badges & recordings (`/student/*`)
-- [ ] J11: Homework view + submit (text, upload, quiz)
+- [~] J11: Homework view + submit (text, signed-URL upload, one-at-a-time quiz) & staff split-view grading (`/student/homework/[day]`, `/staff/homework`)
 
 ### Phase 7 — Grading & gamification
-- [ ] Grading + feedback
-- [ ] Attendance grid
-- [ ] Badges / XP / progress ring
-- [ ] Certificate PDF
+- [~] J11: Grading + feedback (J/K keyboard shortcuts, signed-URL previews)
+- [~] J12: Attendance grid (`/staff/attendance` with Mark All Present)
+- [~] J12: Badges / XP engine / celebration confetti
+- [~] J12: Certificate PDF (`/api/certificate/[studentId]`)
 
 ### Phase 8 — Emails
 - [ ] Registration received / approved / camp-starts reminder
@@ -85,8 +85,7 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 ---
 
 ## Work Log
-| Date | Who | What happened |
-|---|---|---|
+| 2027-01-01 | AI agent | Built J11 (Homework System) & J12 (Attendance, Badges, XP, Certificate PDF); saved WIP checkpoint before final visual-qa/verifier pass due to quota limit |
 | 2026-12-31 | AI agent | Interviewed owner, finalized requirements, created `PLAN.md`, `agents.md`, `PROGRESS.md` |
 | 2026-12-31 | AI agent | Created `TASKS.md` (15 jobs, dependency map, acceptance criteria) |
 | 2026-12-31 | AI agent | Created `DESIGN.md` (detailed visual spec + wireframes); linked from `agents.md` and `PLAN.md` |
@@ -113,6 +112,7 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 | 2027-01-01 | J8 swarm (`scaffold` + `visuals` + `marketing-pages` + `verifier` + `infra`) | Completed and verified J8 (Staff Dashboard): staff Zod schemas (`src/lib/validation/staff.ts`), server loader (`getStaffDashboardData()`), 14 staff-only CRUD actions (`src/lib/staff/actions.ts`), formula-safe CSV export (`/api/staff/registrations/export`), `StaffShell`, and all 10 `/staff/*` pages (Overview, Registrations, Schedule, Sessions, Teachers, Announcements, Messages, Staff, Settings, Feedback). Passed `db:verify` 24/24, `format:check`, `lint`, `typecheck`, `build` (39/39), route-guard 307 redirects, CSV export 200, and zero client leaks/PII logs/`any` |
 | 2027-01-01 | J9/J10 swarm (`infra`) | Started Jobs 9 & 10 (Parent & Student Dashboards): marked J9 & J10 `[~]` in progress in `PROGRESS.md`; standing by for `@verifier` gate completion before final update & git checkpoint commit |
 | 2027-01-01 | J9/J10 swarm (`scaffold` + `marketing-pages` + `visuals` + `visual-qa` + `verifier` + `infra`) | Completed and verified Jobs 9 & 10 (Parent Portal `/parent` & kid-first Student Mission Control `/student*`): ownership-checked parent actions & approved-only `get_parent_approved_child_links()` RPC, `get_approved_student_sessions()` RPC, preview-only `resolveSimulatedNow()` time-travel engine, 5-state Today Card (`18px` text, `60px` gold `JOIN CLASS NOW`, `64px` mobile tab bar), Mission Map, Badges/XP ladder, Recordings, and Feedback Survey. Passed `db:verify` 24/24, `format:check`, `lint`, `typecheck`, `build` (42/42), bare `307` / preview `200` checks, and visual QA 13/13 across 1280/768/375px |
+| 2027-01-01 | J11/J12 swarm (`infra`) | Started Jobs 11 & 12 (Homework System + Attendance, Badges, XP & Certificate PDF): marked J11 & J12 `[~]` in progress in `PROGRESS.md`; standing by for `@verifier` gate completion before final update & git checkpoint commit |
 
 ---
 

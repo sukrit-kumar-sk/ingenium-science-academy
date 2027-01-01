@@ -88,3 +88,22 @@ export {
   type ParentUpdateChildInfoInput,
   type ParentUpdateChildInfoValues,
 } from "./parent";
+export {
+  HOMEWORK_ALLOWED_MIME_TYPES,
+  HOMEWORK_MAX_FILE_BYTES,
+  assignmentUpsertSchema,
+  attendanceToggleSchema,
+  bulkAttendanceSchema,
+  gradeSubmissionSchema,
+  homeworkSubmitSchema,
+  quizAnswerInputSchema,
+  quizQuestionSchema,
+  uploadUrlRequestSchema,
+  type AssignmentUpsertInput,
+  type AttendanceToggleInput,
+  type BulkAttendanceInput,
+  type GradeSubmissionInput,
+  type HomeworkSubmitInput,
+  type QuizQuestionInput,
+  type UploadUrlRequestInput,
+} from "./homework";

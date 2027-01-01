@@ -261,17 +261,25 @@ export function StudentTodayCard({
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
           <Button
-            type="button"
             variant="primary"
             size="student"
             leadingIcon={<Award className="size-6" aria-hidden="true" />}
-            onClick={() =>
-              toast.info(
-                "PDF Certificate downloads unlock in Job 12 — your progress is saved!"
-              )
+            trailingIcon={
+              <ExternalLink className="size-5" aria-hidden="true" />
             }
+            asChild
           >
-            Download Certificate
+            <a
+              href={
+                isPreview
+                  ? "/api/certificate/preview?preview=1"
+                  : "/api/certificate/me"
+              }
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Download Certificate (PDF)
+            </a>
           </Button>
 
           <Button

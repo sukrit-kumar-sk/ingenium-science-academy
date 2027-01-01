@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import {
   BookOpen,
   CheckCircle2,
@@ -8,7 +9,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { EmptyState } from "@/components/layout";
-import { Button, GlassCard, StatusBadge, toast } from "@/components/ui";
+import { Button, GlassCard, StatusBadge } from "@/components/ui";
 import type { StudentDashboardData, StudentHomeworkItem } from "@/lib/student";
 import { StudentShell } from "./student-shell";
 import { StudentSubjectIcon } from "./subject-icon";
@@ -38,6 +39,7 @@ export function StudentHomeworkList({ data }: StudentHomeworkListProps) {
   const pendingCount = data.homework.filter(
     (h) => h.status === "not_started" || h.status === "draft"
   ).length;
+  const previewQuery = data.isPreview ? "?preview=1" : "";
 
   return (
     <StudentShell
@@ -117,7 +119,6 @@ export function StudentHomeworkList({ data }: StudentHomeworkListProps) {
 
                   <div className="shrink-0">
                     <Button
-                      type="button"
                       variant={
                         item.status === "not_started" || item.status === "draft"
                           ? "primary"
@@ -131,18 +132,18 @@ export function StudentHomeworkList({ data }: StudentHomeworkListProps) {
                           <BookOpen className="size-5" aria-hidden="true" />
                         )
                       }
-                      onClick={() =>
-                        toast.info(
-                          "Interactive homework quizzes & photo uploads arrive in Job 11!"
-                        )
-                      }
                       className="w-full text-[18px] sm:w-auto"
+                      asChild
                     >
-                      {item.status === "not_started"
-                        ? "Start Mission"
-                        : item.status === "draft"
-                          ? "Keep Going"
-                          : "View Mission"}
+                      <Link
+                        href={`/student/homework/${item.dayNumber}${previewQuery}`}
+                      >
+                        {item.status === "not_started"
+                          ? "Start Mission"
+                          : item.status === "draft"
+                            ? "Keep Going"
+                            : "View Mission"}
+                      </Link>
                     </Button>
                   </div>
                 </div>

@@ -1,8 +1,10 @@
 "use client";
 
+import { useState } from "react";
 import { CheckCircle2, Sparkles } from "lucide-react";
 import { EmptyState } from "@/components/layout";
 import {
+  Button,
   FeaturedCard,
   GlassCard,
   ProgressRing,
@@ -13,6 +15,7 @@ import {
 import type { StudentDashboardData } from "@/lib/student";
 import { getXpProgress, XP_LEVELS } from "@/lib/utils";
 import { cn } from "@/lib/utils";
+import { BadgeCelebration, type CelebratedBadge } from "./badge-celebration";
 import { StudentShell } from "./student-shell";
 import { StudentSubjectIcon } from "./subject-icon";
 
@@ -26,11 +29,13 @@ export interface StudentBadgesViewProps {
  * and full 10-subject hexagonal SubjectBadge showcase (earned & locked states).
  */
 export function StudentBadgesView({ data }: StudentBadgesViewProps) {
+  const [celebrating, setCelebrating] = useState<CelebratedBadge | null>(null);
   const xpProgress = getXpProgress(data.totalXp);
   const earnedCount = data.badges.filter((b) => b.earned).length;
   const pendingHomeworkCount = data.homework.filter(
     (h) => h.status === "not_started" || h.status === "draft"
   ).length;
+  const sampleBadge = data.badges.find((b) => b.earned) ?? data.badges[0];
 
   return (
     <StudentShell
@@ -128,9 +133,31 @@ export function StudentBadgesView({ data }: StudentBadgesViewProps) {
                 Collect a hexagon badge for every camp day you complete!
               </p>
             </div>
-            <StatusBadge variant="gold" dot>
-              {earnedCount} of {data.badges.length} unlocked
-            </StatusBadge>
+            <div className="flex flex-wrap items-center gap-3">
+              <StatusBadge variant="gold" dot>
+                {earnedCount} of {data.badges.length} unlocked
+              </StatusBadge>
+              {data.isPreview && sampleBadge && (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="sm"
+                  leadingIcon={
+                    <Sparkles className="size-4" aria-hidden="true" />
+                  }
+                  onClick={() =>
+                    setCelebrating({
+                      label: sampleBadge.label,
+                      accentColor: sampleBadge.accentColor,
+                      iconName: sampleBadge.iconName,
+                      xpAwarded: 40,
+                    })
+                  }
+                >
+                  Test Celebration
+                </Button>
+              )}
+            </div>
           </div>
 
           {data.badges.length === 0 ? (
@@ -166,6 +193,11 @@ export function StudentBadgesView({ data }: StudentBadgesViewProps) {
           )}
         </GlassCard>
       </div>
+
+      <BadgeCelebration
+        badge={celebrating}
+        onClose={() => setCelebrating(null)}
+      />
     </StudentShell>
   );
 }

@@ -1,6 +1,8 @@
 import type { LucideIcon } from "lucide-react";
 import {
+  BookOpen,
   CalendarDays,
+  CheckSquare,
   GraduationCap,
   LayoutDashboard,
   Mail,
@@ -18,6 +20,8 @@ export interface StaffNavDefinition {
     | "registrations"
     | "schedule"
     | "sessions"
+    | "homework"
+    | "attendance"
     | "teachers"
     | "announcements"
     | "messages"
@@ -31,7 +35,7 @@ export interface StaffNavDefinition {
 }
 
 /**
- * Complete 10-route Staff Console navigation definition (DESIGN.md §9.10 & J8).
+ * Complete 12-route Staff Console navigation definition (DESIGN.md §9.10 & J8/J11/J12).
  */
 export const STAFF_NAV_DEFINITIONS: readonly StaffNavDefinition[] = [
   {
@@ -58,6 +62,18 @@ export const STAFF_NAV_DEFINITIONS: readonly StaffNavDefinition[] = [
     label: "Sessions",
     href: "/staff/sessions",
     icon: Video,
+  },
+  {
+    key: "homework",
+    label: "Homework",
+    href: "/staff/homework",
+    icon: BookOpen,
+  },
+  {
+    key: "attendance",
+    label: "Attendance",
+    href: "/staff/attendance",
+    icon: CheckSquare,
   },
   {
     key: "teachers",

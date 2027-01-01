@@ -1,3 +1,12 @@
+export {
+  BadgeCelebration,
+  type BadgeCelebrationProps,
+  type CelebratedBadge,
+} from "./badge-celebration";
+export {
+  HomeworkMissionView,
+  type HomeworkMissionViewProps,
+} from "./homework-mission-view";
 export { MissionMap, type MissionMapProps } from "./mission-map";
 export {
   StudentBadgesView,
