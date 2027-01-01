@@ -4,11 +4,14 @@ import {
   useEffect,
   useRef,
   useState,
+  useSyncExternalStore,
   type PointerEvent,
   type ReactNode,
 } from "react";
 import { useReducedMotion } from "framer-motion";
 import { cn } from "@/lib/utils";
+
+const emptySubscribe = () => () => {};
 
 export interface TiltCardProps {
   children: ReactNode;
@@ -51,6 +54,11 @@ export function TiltCard({
 }: TiltCardProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const framerReducedMotion = useReducedMotion();
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
   const [isTouchDevice, setIsTouchDevice] = useState(false);
   const [tilt, setTilt] = useState<TiltState>(INITIAL_TILT);
 
@@ -62,7 +70,8 @@ export function TiltCard({
     return () => mq.removeEventListener("change", update);
   }, []);
 
-  const isDisabled = disabled || isTouchDevice || Boolean(framerReducedMotion);
+  const isDisabled =
+    disabled || isTouchDevice || (isClient && Boolean(framerReducedMotion));
 
   const handlePointerMove = (e: PointerEvent<HTMLDivElement>) => {
     if (isDisabled || e.pointerType !== "mouse") return;

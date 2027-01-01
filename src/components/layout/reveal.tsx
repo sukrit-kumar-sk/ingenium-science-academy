@@ -1,10 +1,27 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
 import { motion, useReducedMotion, type Variants } from "framer-motion";
 import { cn } from "@/lib/utils";
 
 const REVEAL_EASE = [0.2, 0.8, 0.2, 1] as const;
+
+const emptySubscribe = () => () => {};
+
+/**
+ * Hydration-safe reduced-motion hook: returns `false` on SSR and during initial
+ * hydration (preventing React #418 mismatches), then reflects `useReducedMotion()`
+ * immediately after hydration.
+ */
+function useHydratedReducedMotion(): boolean {
+  const framerReduced = useReducedMotion();
+  const isClient = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
+  return isClient && Boolean(framerReduced);
+}
 
 export interface RevealProps {
   children: ReactNode;
@@ -29,22 +46,23 @@ export function Reveal({
   y = 24,
   duration = 0.5,
 }: RevealProps) {
-  const shouldReduceMotion = useReducedMotion();
-
-  if (shouldReduceMotion) {
-    return <div className={className}>{children}</div>;
-  }
+  const shouldReduceMotion = useHydratedReducedMotion();
 
   return (
     <motion.div
       initial={{ opacity: 0, y }}
+      animate={shouldReduceMotion ? { opacity: 1, y: 0 } : undefined}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.12 }}
-      transition={{
-        duration,
-        delay,
-        ease: REVEAL_EASE,
-      }}
+      transition={
+        shouldReduceMotion
+          ? { duration: 0 }
+          : {
+              duration,
+              delay,
+              ease: REVEAL_EASE,
+            }
+      }
       className={className}
     >
       {children}
@@ -67,19 +85,17 @@ export function RevealGroup({
   stagger = 0.08,
   delayChildren = 0,
 }: RevealGroupProps) {
-  const shouldReduceMotion = useReducedMotion();
-
-  if (shouldReduceMotion) {
-    return <div className={className}>{children}</div>;
-  }
+  const shouldReduceMotion = useHydratedReducedMotion();
 
   const containerVariants: Variants = {
     hidden: {},
     visible: {
-      transition: {
-        staggerChildren: stagger,
-        delayChildren,
-      },
+      transition: shouldReduceMotion
+        ? { staggerChildren: 0, delayChildren: 0 }
+        : {
+            staggerChildren: stagger,
+            delayChildren,
+          },
     },
   };
 
@@ -87,6 +103,7 @@ export function RevealGroup({
     <motion.div
       variants={containerVariants}
       initial="hidden"
+      animate={shouldReduceMotion ? "visible" : undefined}
       whileInView="visible"
       viewport={{ once: true, amount: 0.08 }}
       className={className}
@@ -103,21 +120,19 @@ export interface RevealItemProps {
 }
 
 export function RevealItem({ children, className, y = 24 }: RevealItemProps) {
-  const shouldReduceMotion = useReducedMotion();
-
-  if (shouldReduceMotion) {
-    return <div className={className}>{children}</div>;
-  }
+  const shouldReduceMotion = useHydratedReducedMotion();
 
   const itemVariants: Variants = {
     hidden: { opacity: 0, y },
     visible: {
       opacity: 1,
       y: 0,
-      transition: {
-        duration: 0.5,
-        ease: REVEAL_EASE,
-      },
+      transition: shouldReduceMotion
+        ? { duration: 0 }
+        : {
+            duration: 0.5,
+            ease: REVEAL_EASE,
+          },
     },
   };
 
