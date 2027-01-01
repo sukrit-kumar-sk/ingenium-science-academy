@@ -1,0 +1,135 @@
+# PROGRESS.md — Ingenium Science Academy Work Tracker
+
+**Current status:** 🟢 J3 (Brand & Visual Assets) Part 1 & Part 2 complete (Concept B Mission Crest SVGs, favicons, manifest, OG image, 13 Nano Banana WebPs, `SubjectBadge`, `XP_LEVELS`); only 5 Week 2 Nano Banana subject illustrations awaiting quota reset
+**Current phase:** J3 Part 1 & Part 2 complete — ready for J4 (Database & RLS) & J6 (Public pages)
+**Last updated:** 2026-12-31
+
+Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
+
+---
+
+## Now / Next / Blockers
+- **Now:** J3 Part 2 complete & undergoing final verification (owner selected Concept B — Mission Crest + stylized "Ingenium Science Academy" wordmark: 4 standalone SVGs, favicon/PWA icon set, `manifest.webmanifest`, 1200×630 `og-image.png`, updated registry & `/dev/styleguide`)
+- **Next:** J4 (Database, Security Rules & Seed Data) & J6 (Public pages); retry the 5 Week 2 Nano Banana subject illustrations once quota resets (~11:30 PM ET)
+- **Blockers / needed from owner (to finish J1 remote items & J3 Week 2 images):**
+  - **Nano Banana quota (`429 RESOURCE_EXHAUSTED`, resets ~11:30 PM ET 2026-12-31):** The 5 Week 2 Apply subject illustrations (`medicine-health`, `materials-food`, `engineering-robotics`, `climate-environment`, `space-exploration`) are on hold. **Owner rule:** only Nano Banana images are allowed — do NOT include custom 3D/code-rendered stand-ins.
+  - **GitHub:** Create remote repository and push local repo (`git remote add origin ...` + `git push -u origin main`)
+  - **Supabase:** Create free Supabase account & project, install Supabase CLI + start Docker Desktop, run `supabase init` & `supabase start` (local dev) and `supabase link` (remote project)
+  - **Vercel:** Create Vercel account, connect GitHub repo (enable branch preview deploys), add the 5 env vars from `.env.example`, and verify the live `*.vercel.app` URL
+  - **Resend:** Create free Resend account (for emails) — needed by Phase 8 (J13)
+
+---
+
+## Phase Checklist
+
+> Detailed jobs live in `TASKS.md` (J1–J15). Mapping: Phase 0 = J1+J3 · Phase 1 = J2 · Phase 2 = J6 · Phase 3 = J4 · Phase 4 = J5+J7+J9 · Phase 5 = J8 · Phase 6 = J10+J11 · Phase 7 = J12 · Phase 8 = J13 · Phase 9 = J14+J15. Write the job ID next to an item when you start it.
+
+### Planning
+- [x] Requirements interview (16 questions)
+- [x] Write `PLAN.md`, `agents.md`, `PROGRESS.md`
+- [x] Owner approves plan
+
+### Phase 0 — Setup
+- [x] J1 (local): Create Next.js + TypeScript + Tailwind + shadcn project, J1 packages, scripts, folder structure, and placeholder homepage
+- [x] J1 (local): `.env.example`, `supabase/migrations/.gitkeep`, `supabase/seed.sql`, `README.md`, and local CLI/Docker audit
+- [!] J1 (owner): Install Supabase CLI + start Docker (`supabase init` / `supabase start`), create remote Supabase project & link
+- [!] J1 (owner): Create GitHub repo + connect Vercel + add env vars for live deploy
+- [x] J3 (Part 1): Shared illustration prompt (`docs/illustration-prompt.md`), 3 Nano Banana logo concepts, 5 scene/astronaut/hero-fallback WebPs, 5 Week 1 subject WebPs, `SubjectBadge` + `XP_LEVELS`, asset registry, and `/dev/styleguide` showcase
+- [x] J3 (Part 2): Owner selected Concept B (Mission Crest) → 4 standalone SVG lockups (`horizontal`, `stacked`, `mark`, `white`), stylized `BrandLogo`, favicon set, Apple touch icon, PWA icons + `manifest.webmanifest`, and 1200×630 Open Graph image (`og-image.png`)
+- [!] J3 (blocked — quota): 5 Week 2 subject illustrations (`medicine-health`, `materials-food`, `engineering-robotics`, `climate-environment`, `space-exploration`) — awaiting Nano Banana quota reset (~11:30 PM ET; 100% Nano Banana artwork only)
+
+### Phase 1 — Design system & layout
+- [x] J2: Colors, fonts, tokens, and base UI components (`globals.css`, `src/components/ui/*`)
+- [x] J2: Layout shell, effects, shared states, and `/dev/styleguide` (`src/components/layout/*`, `src/app/dev/styleguide`)
+
+### Phase 2 — Public pages
+- [ ] Home (3D atom hero, countdown, seats left, scientist quiz)
+- [ ] About & Team
+- [ ] Curriculum (interactive flip-card timeline)
+- [ ] FAQ, Contact, Donate placeholder
+
+### Phase 3 — Database
+- [ ] Schema + RLS policies
+- [ ] Seed placeholder subjects, divisions, settings
+
+### Phase 4 — Auth & registration
+- [ ] Parent sign-up/login, student username login
+- [ ] Multi-step registration wizard
+- [ ] Parent dashboard
+
+### Phase 5 — Staff dashboard
+- [ ] Registrations (approve / waitlist / CSV export)
+- [ ] Subjects, schedule & sessions editor
+- [ ] Settings
+
+### Phase 6 — Student dashboard
+- [ ] Today card + Join Class / Open Classroom
+- [ ] Homework view + submit (text, upload, quiz)
+
+### Phase 7 — Grading & gamification
+- [ ] Grading + feedback
+- [ ] Attendance grid
+- [ ] Badges / XP / progress ring
+- [ ] Certificate PDF
+
+### Phase 8 — Emails
+- [ ] Registration received / approved / camp-starts reminder
+
+### Phase 9 — Polish & launch
+- [ ] Responsive + accessibility pass
+- [ ] Playwright E2E + RLS tests
+- [ ] Lighthouse ≥ 90
+- [ ] Production deploy
+
+---
+
+## Work Log
+| Date | Who | What happened |
+|---|---|---|
+| 2026-12-31 | AI agent | Interviewed owner, finalized requirements, created `PLAN.md`, `agents.md`, `PROGRESS.md` |
+| 2026-12-31 | AI agent | Created `TASKS.md` (15 jobs, dependency map, acceptance criteria) |
+| 2026-12-31 | AI agent | Created `DESIGN.md` (detailed visual spec + wireframes); linked from `agents.md` and `PLAN.md` |
+| 2026-12-31 | AI agent | Second interview (11 questions): sessions, safety, recordings, accounts, announcements, feedback. Updated `PLAN.md` decisions #19–32 |
+| 2026-12-31 | J1 swarm (`infra`) | Started J1 (Project Setup & Tooling): marked Phase 0 / J1 in progress, setting up `.env.example`, `supabase/`, CLI/Docker checks, and `README.md` |
+| 2026-12-31 | J1 swarm (`infra`) | Completed J1 infra/docs deliverables: created `.env.example`, `supabase/migrations/.gitkeep`, `supabase/seed.sql`, and `README.md`; audited local tools (`git` 2.55.0, `node` v26.13.1, `npm` 11.20.0, `docker` CLI 29.10.1 w/ daemon stopped; `gh`/`vercel`/`supabase` CLIs not installed); documented owner-blocked GitHub/Vercel/Supabase steps in `PROGRESS.md` |
+| 2026-12-31 | J1 swarm (`scaffold` + `infra`) | Completed local Next.js 16 + TS strict + Tailwind 4 + shadcn scaffold, J1 dependencies, folder structure, `.gitignore`, and placeholder homepage; updated `PROGRESS.md` to reflect local J1 completion pending verification and owner remote setup |
+| 2026-12-31 | J1 swarm (`verifier`) | Verified all 8 local J1 checks (`lint`, `typecheck`, `format:check`, `build`, `dev` HTTP 200 smoke test, strict TS, folder structure, `.env.example`/`.gitignore`); only owner remote account steps remain |
+| 2026-12-31 | J2 swarm (`infra`) | Started J2 (Design System & Layout Shell): marked Phase 1 / J2 in progress; awaiting `@scaffold` UI exports and `@visuals` layout exports to build `/dev/styleguide` |
+| 2026-12-31 | J2 swarm (`scaffold` + `visuals` + `infra` + `visual-qa` + `verifier`) | Completed and verified J2 (Design System & Layout Shell): Tailwind v4 DESIGN.md tokens/utilities, all base UI primitives (`src/components/ui/*`), layout shell/effects/shared states (`src/components/layout/*`, `layout.tsx`, `page.tsx`, `not-found.tsx`, `error.tsx`, `loading.tsx`), and hidden `noindex` `/dev/styleguide`. Passed visual QA across 375/768/1280px + `prefers-reduced-motion: reduce`, HTTP route smoke tests, and `format:check` / `lint` / `typecheck` / `build` (all exit 0) |
+| 2026-12-31 | J3 swarm (`infra`) | Started J3 (Brand & Visual Assets): marked J3 in progress in `PROGRESS.md` and authored shared Nano Banana style guide in `docs/illustration-prompt.md` |
+| 2026-12-31 | J3 swarm (`infra`) | Logged owner rule (100% Nano Banana artwork only — no non-Nano-Banana stand-ins) and marked the 5 Week 2 subject illustrations `[!]` blocked on Nano Banana quota reset (~23:30 ET) |
+| 2026-12-31 | J3 swarm (`infra`) | Created `src/lib/assets/registry.ts` (13 ready Nano Banana WebPs + 5 pending Week 2 subject slots + 4 pending final SVG logo slots, all with descriptive alt text) and added Section 10 (Assets, Illustrations, `SubjectBadge` & `XP_LEVELS`) to `/dev/styleguide` |
+| 2026-12-31 | J3 swarm (`visuals` + `infra`) | Completed J3 Part 2 for owner-selected Concept B (Mission Crest) + stylized "Ingenium Science Academy" wordmark: 4 standalone SVG lockups (`public/logo-*.svg`), favicon/PWA icon set, `manifest.webmanifest`, 1200×630 `og-image.png`, root metadata wiring, updated `src/lib/assets/registry.ts`, and `/dev/styleguide` brand files & OG card preview |
+
+---
+
+## Decision Log
+| Date | Decision |
+|---|---|
+| 2026-12-31 | Stack: Next.js + Supabase + Vercel |
+| 2026-12-31 | Parent registers children; students use username/password |
+| 2026-12-31 | 3 divisions (Lower Elem, Upper Elem, Middle), ~25 each, 75 total; parent picks division with recommended grades |
+| 2026-12-31 | Same subject daily for all divisions; separate session time + homework per division |
+| 2026-12-31 | One Google Classroom per division (3 total) |
+| 2026-12-31 | Homework on website + button to Google Classroom |
+| 2026-12-31 | Free camp, donate placeholder; staff approve registrations |
+| 2026-12-31 | Style: navy + gold + cyan "space explorer" |
+| 2026-12-31 | Sessions 1–1.5 hr; no hands-on experiments |
+| 2026-12-31 | Registration window ~Mar 1 – Jul 5, 2027 (editable) |
+| 2026-12-31 | Google email optional; Meet links only for approved logged-in students; Code of Conduct at registration |
+| 2026-12-31 | Sessions recorded; links on dashboard |
+| 2026-12-31 | Run by high school students; camp email TBD |
+| 2026-12-31 | Parents reset kid passwords; staff invite-only |
+| 2026-12-31 | Added announcements + end-of-camp feedback survey |
+| 2026-12-31 | `camp_year` in data model for possible future seasons; English only; AI writes placeholder content |
+| 2026-12-31 | Brand & illustration artwork must be 100% Nano Banana generated (no custom SVG/3D stand-ins); 5 Week 2 subject illustrations deferred until Nano Banana quota resets |
+| 2026-12-31 | Owner selected Logo Concept B (Mission Crest) with stylized "Ingenium Science Academy" wordmark (metallic white-to-gold Space Grotesk + cyan diamond-flanked Inter) |
+
+## Open Questions
+- Lower Elementary grade range? (default K–2)
+- Final subject list & who teaches what?
+- Session times per division?
+- Donation provider? Custom domain?
+- Add a Privacy Policy page? (recommended)
+- Camp contact email (team creating later)
+- Will the camp run again next year?

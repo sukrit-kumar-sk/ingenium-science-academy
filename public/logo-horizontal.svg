@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="420" height="128" viewBox="0 0 420 128" fill="none" role="img" aria-label="Ingenium Science Academy">
+  <defs>
+    <linearGradient id="horiz-text-gold" x1="0" y1="30" x2="0" y2="74" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFDF5"/>
+      <stop offset="50%" stop-color="#FFCB5C"/>
+      <stop offset="100%" stop-color="#F5B935"/>
+    </linearGradient>
+    <linearGradient id="horiz-rule" x1="146" y1="0" x2="394" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F5B935" stop-opacity="0.85"/>
+      <stop offset="65%" stop-color="#38D6F5" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#38D6F5" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(8, 8) scale(0.875)">
+    
+  <defs>
+    <radialGradient id="horiz-bg" cx="50%" cy="48%" r="48%">
+      <stop offset="0%" stop-color="#1A2660" stop-opacity="0.92"/>
+      <stop offset="65%" stop-color="#0A1230" stop-opacity="0.95"/>
+      <stop offset="100%" stop-color="#060B1F" stop-opacity="0.98"/>
+    </radialGradient>
+    <radialGradient id="horiz-core" cx="50%" cy="46%" r="42%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="1"/>
+      <stop offset="32%" stop-color="#38D6F5" stop-opacity="0.88"/>
+      <stop offset="70%" stop-color="#38D6F5" stop-opacity="0.22"/>
+      <stop offset="100%" stop-color="#38D6F5" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="horiz-gold" x1="16" y1="12" x2="112" y2="116" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFCB5C"/>
+      <stop offset="52%" stop-color="#F5B935"/>
+      <stop offset="100%" stop-color="#D99A16"/>
+    </linearGradient>
+    <linearGradient id="horiz-bulb" x1="64" y1="38" x2="64" y2="96" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#E6FAFF"/>
+      <stop offset="45%" stop-color="#38D6F5"/>
+      <stop offset="100%" stop-color="#F5B935"/>
+    </linearGradient>
+    <linearGradient id="horiz-orbit" x1="22" y1="44" x2="106" y2="86" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFCB5C"/>
+      <stop offset="50%" stop-color="#F5B935"/>
+      <stop offset="100%" stop-color="#FFCB5C"/>
+    </linearGradient>
+  </defs>
+  <polygon points="64,10 111,37 111,91 64,118 17,91 17,37" fill="url(#horiz-bg)"/>
+  <polygon points="64,8 112.5,36 112.5,92 64,120 15.5,92 15.5,36" stroke="#7C5CFF" stroke-width="2.6" stroke-linejoin="round" fill="none"/>
+  <polygon points="64,13.5 107.8,38.8 107.8,89.2 64,114.5 20.2,89.2 20.2,38.8" stroke="url(#horiz-gold)" stroke-width="2" stroke-linejoin="round" fill="none"/>
+  <path d="M55 24.5H73L77.5 31.5A34.5 34.5 0 0 1 97.5 55M30.5 55A34.5 34.5 0 0 1 50.5 31.5L55 24.5" stroke="#38D6F5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-opacity="0.95"/>
+  <path d="M97.5 73A34.5 34.5 0 0 1 77.5 96.5L73 103.5H55L50.5 96.5A34.5 34.5 0 0 1 30.5 73" stroke="#38D6F5" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" fill="none" stroke-opacity="0.95"/>
+  <g stroke="url(#horiz-gold)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M5.5 60.5H26L30 64.5"/>
+    <path d="M10.5 65.5H23.5"/>
+    <path d="M15 70H26.5L30.5 74"/>
+    <path d="M122.5 60.5H102L98 64.5"/>
+    <path d="M117.5 65.5H104.5"/>
+    <path d="M113 70H101.5L97.5 74"/>
+  </g>
+  <circle cx="64" cy="58" r="22" fill="url(#horiz-core)"/>
+  <g stroke="#38D6F5" stroke-width="1.1" stroke-opacity="0.6" stroke-linejoin="round" fill="none">
+    <path d="M49 54C55 48.5 73 48.5 79 54"/>
+    <path d="M49 62C55 67 73 67 79 62"/>
+    <path d="M55 43L64 56L73 43"/>
+    <path d="M50 56L64 44L78 56"/>
+    <path d="M53 68L64 56L75 68"/>
+  </g>
+  <path d="M64 39.5C53.8 39.5 46.5 47 46.5 56.8C46.5 63.2 49.8 68.1 53.5 72.1C55.4 74.1 56.4 76.5 56.8 79.5H71.2C71.6 76.5 72.6 74.1 74.5 72.1C78.2 68.1 81.5 63.2 81.5 56.8C81.5 47 74.2 39.5 64 39.5Z" stroke="url(#horiz-bulb)" stroke-width="2.4" stroke-linejoin="round" fill="none"/>
+  <path d="M59.5 76.5L56.5 59.5L60.8 61.5L64 58.2L67.2 61.5L71.5 59.5L68.5 76.5" stroke="#F4F6FF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+  <circle cx="64" cy="56" r="4.2" fill="#E6FAFF"/>
+  <g stroke="url(#horiz-gold)" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <path d="M56.5 83H71.5"/>
+    <path d="M57.5 87.2H70.5"/>
+    <path d="M59 91.4H69"/>
+    <path d="M61.2 95.2H66.8"/>
+  </g>
+  <g stroke="url(#horiz-orbit)" stroke-width="2.4" stroke-linecap="round" fill="none">
+    <ellipse cx="64" cy="66.5" rx="38.5" ry="13.5" transform="rotate(-33 64 66.5)"/>
+    <ellipse cx="64" cy="66.5" rx="38.5" ry="13.5" transform="rotate(33 64 66.5)"/>
+  </g>
+  <g>
+    <circle cx="92" cy="54" r="4.1" fill="#38D6F5"/>
+    <circle cx="36" cy="79" r="3.8" fill="#38D6F5"/>
+    <circle cx="37" cy="53" r="3.1" fill="#38D6F5"/>
+    <circle cx="88" cy="80" r="3.3" fill="#38D6F5"/>
+    <circle cx="92" cy="54" r="1.7" fill="#FFFFFF"/>
+           <circle cx="36" cy="79" r="1.5" fill="#FFFFFF"/>
+           <circle cx="37" cy="53" r="1.2" fill="#FFFFFF"/>
+           <circle cx="88" cy="80" r="1.3" fill="#FFFFFF"/>
+  </g>
+  <g fill="#38D6F5">
+    <path d="M64 26.8L65.1 29.9L68.2 31L65.1 32.1L64 35.2L62.9 32.1L59.8 31L62.9 29.9L64 26.8Z"/>
+    <path d="M78.5 34.5L79.5 37.2L82.2 38.2L79.5 39.2L78.5 41.9L77.5 39.2L74.8 38.2L77.5 37.2L78.5 34.5Z"/>
+    <path d="M34 61.5L35 64.2L37.7 65.2L35 66.2L34 68.9L33 66.2L30.3 65.2L33 64.2L34 61.5Z"/>
+    <path d="M95.5 63L96.3 65L98.3 65.8L96.3 66.6L95.5 68.6L94.7 66.6L92.7 65.8L94.7 65L95.5 63Z"/>
+  </g>
+  </g>
+  <text x="144" y="66" fill="url(#horiz-text-gold)" font-family="'Space Grotesk', 'Segoe UI', system-ui, sans-serif" font-size="44" font-weight="700" letter-spacing="3.5">INGENIUM</text>
+  <rect x="146" y="76" width="248" height="1.5" rx="0.75" fill="url(#horiz-rule)"/>
+  <g transform="translate(146, 94)">
+    <polygon points="0,-4 4,0 0,4 -4,0" fill="#38D6F5" transform="translate(4, -5)"/>
+    <text x="16" y="0" fill="#38D6F5" font-family="'Inter', 'Segoe UI', system-ui, sans-serif" font-size="16" font-weight="600" letter-spacing="3.8">SCIENCE ACADEMY</text>
+    <polygon points="0,-4 4,0 0,4 -4,0" fill="#38D6F5" transform="translate(240, -5)"/>
+  </g>
+</svg>

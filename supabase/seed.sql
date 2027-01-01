@@ -1,0 +1,19 @@
+-- =============================================================================
+-- Ingenium Science Academy — Supabase Seed Data (Starter Placeholder)
+-- =============================================================================
+-- This file is intentionally a starter placeholder created during J1
+-- (Project Setup & Tooling).
+--
+-- Job J4 (Database, Security Rules & Seed Data) will populate this file with
+-- idempotent seed statements for:
+--   1. Divisions (Lower Elementary K-2, Upper Elementary 3-5, Middle School 6-8;
+--      default capacity 25 each, staff-editable)
+--   2. Placeholder staff teachers (4 teacher profiles)
+--   3. Placeholder subjects (10 weekdays: Mon July 12 - Fri July 23, 2027;
+--      Week 1 "Discover", Week 2 "Apply")
+--   4. Sample sessions per day x division (stored in US Eastern time)
+--   5. Default camp settings (camp dates, registration window Mar 1 - Jul 5, 2027,
+--      contact email placeholder, badge/certificate criteria, feature toggles)
+--
+-- Do NOT insert real student personal data or secrets into this file.
+-- =============================================================================
