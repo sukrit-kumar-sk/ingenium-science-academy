@@ -1,16 +1,16 @@
 # PROGRESS.md — Ingenium Science Academy Work Tracker
 
-**Current status:** 🟢 J1–J7 verified & complete (including J3 100% complete with all 10/10 Nano Banana subjects!)
-**Current phase:** Phase 4 — Auth & Registration (J5 + J7 complete; ready for J8 Staff Dashboard, J9 Parent Dashboard, J10 Student Dashboard)
-**Last updated:** 2026-12-31
+**Current status:** 🟢 Phase 5 / J8 (Staff Dashboard) complete & verified (J1–J8 verified; live Supabase DB/auth testing awaits owner Supabase setup)
+**Current phase:** Phase 5 complete — ready for J9 (Parent Dashboard) & J10 (Student Dashboard)
+**Last updated:** 2027-01-01
 
 Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 
 ---
 
 ## Now / Next / Blockers
-- **Now:** J7 (6-step Registration Wizard `/register`, live username check, transactional submit, draft `docs/CODE_OF_CONDUCT.md`) AND J3 (100% complete: all 10/10 Nano Banana subjects + 5 scene/astronauts + Concept B Mission Crest SVGs, favicons, manifest & OG image) complete & verified!
-- **Next:** J8 (Staff Dashboard), J9 (Parent Dashboard), and J10 (Student Dashboard); run live `supabase db reset`, `rls_tests.sql`, and live auth/registration tests once owner Supabase / Docker setup is ready
+- **Now:** J8 — Staff Dashboard complete & verified (10 `/staff/*` routes, 14 staff-only Zod-validated CRUD actions, formula-safe CSV export, slide-over editors, optimistic updates + toasts, fictional preview mode)
+- **Next:** J9 (Parent Dashboard) & J10 (Student Dashboard) → J11 (Homework) → J12 (Attendance, Badges, Certificate) → J13 (Emails); run live `supabase db reset`, `rls_tests.sql`, and live auth/registration/staff tests once owner Supabase / Docker setup is ready
 - **Blockers / needed from owner (external accounts & approvals):**
   - **Code of Conduct approval:** Review & approve draft `docs/CODE_OF_CONDUCT.md` before registration opens.
   - **GitHub:** Create remote repository and push local repo (`git remote add origin ...` + `git push -u origin main`)
@@ -59,9 +59,9 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 - [ ] J9: Parent dashboard
 
 ### Phase 5 — Staff dashboard
-- [ ] Registrations (approve / waitlist / CSV export)
-- [ ] Subjects, schedule & sessions editor
-- [ ] Settings
+- [x] J8: Overview, Registrations (approve / waitlist / reject / bulk / CSV export / password reset)
+- [x] J8: Subjects, schedule, sessions & teachers editors
+- [x] J8: Announcements, contact inbox, staff invites, feedback & camp/division settings
 
 ### Phase 6 — Student dashboard
 - [ ] Today card + Join Class / Open Classroom
@@ -109,6 +109,8 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 | 2026-12-31 | J5 swarm (`db-architect` + `scaffold` + `visuals` + `visual-qa` + `verifier` + `infra`) | Completed and verified J5 (Authentication & Roles): migration `20270101000004_auth_triggers.sql` (`handle_new_auth_user()` hard-coding `role = 'parent'`), `supabase/bootstrap-first-staff.sql`, Supabase browser/server/admin clients, Next.js 16 `src/proxy.ts` role & approval guard, rate-limited `/api/auth/student-login` & `/api/auth/staff-invite/accept`, `/auth/callback`, `/auth/signout`, split-screen `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/auth/invite`, `/pending-approval`, and role-guarded `/student`, `/parent`, `/staff` shells. Passed `db:verify` 24/24, bundle leak scan (43/43 chunks clean), `format:check`, `lint`, `typecheck`, `build` (26/26), live route/API smoke tests, and visual QA 18/18 (live sign-in testing awaits owner Supabase setup) |
 | 2026-12-31 | J7 swarm (`infra`) | Started J7 (Registration Flow) & final 5 Week 2 Nano Banana subjects: marked J7 `[~]` in progress in `PROGRESS.md` and drafted `docs/CODE_OF_CONDUCT.md` (awaiting owner review/approval) |
 | 2026-12-31 | J7 swarm (`scaffold` + `visuals` + `illustrator` + `infra` + `visual-qa` + `verifier`) | Completed and verified J7 (6-step Registration Wizard `/register`, live `/api/registration/check-username`, rate-limited transactional `/api/registration/submit`, zero-password `localStorage` autosave, optional Google email, grade-recommendation advisory, rocket confirmation screen, draft `docs/CODE_OF_CONDUCT.md`) AND completed J3 100% (all 5 Week 2 Nano Banana transparent WebPs `< 200 KB`, 10/10 subjects wired across `registry.ts`, `seed.sql`, `seed-fallback.ts`, `/curriculum`, `/dev/styleguide`). Passed `db:verify` 24/24, `format:check`, `lint`, `typecheck`, `build` 29/29, live API/route smoke tests, and visual QA across 1280/768/375px |
+| 2026-12-31 | J8 swarm (`infra`) | Started J8 (Staff Dashboard): marked Phase 5 / J8 `[~]` in progress in `PROGRESS.md`; standing by for `@verifier` gate completion before final update & J8 git checkpoint commit |
+| 2027-01-01 | J8 swarm (`scaffold` + `visuals` + `marketing-pages` + `verifier` + `infra`) | Completed and verified J8 (Staff Dashboard): staff Zod schemas (`src/lib/validation/staff.ts`), server loader (`getStaffDashboardData()`), 14 staff-only CRUD actions (`src/lib/staff/actions.ts`), formula-safe CSV export (`/api/staff/registrations/export`), `StaffShell`, and all 10 `/staff/*` pages (Overview, Registrations, Schedule, Sessions, Teachers, Announcements, Messages, Staff, Settings, Feedback). Passed `db:verify` 24/24, `format:check`, `lint`, `typecheck`, `build` (39/39), route-guard 307 redirects, CSV export 200, and zero client leaks/PII logs/`any` |
 
 ---
 
