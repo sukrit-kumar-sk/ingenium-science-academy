@@ -1,7 +1,7 @@
 # PROGRESS.md — Ingenium Science Academy Work Tracker
 
-**Current status:** 🟢 J3 (Brand & Visual Assets) Part 1 & Part 2 complete (Concept B Mission Crest SVGs, favicons, manifest, OG image, 13 Nano Banana WebPs, `SubjectBadge`, `XP_LEVELS`); only 5 Week 2 Nano Banana subject illustrations awaiting quota reset
-**Current phase:** J3 Part 1 & Part 2 complete — ready for J4 (Database & RLS) & J6 (Public pages)
+**Current status:** 🟢 Phase 3 / J4 (Database, Security Rules & Seed Data) SQL, RLS, seed, tests & types complete & verified (live `supabase db reset` + `rls_tests.sql` run awaits Docker Desktop / Supabase CLI)
+**Current phase:** Phase 3 SQL/RLS/types complete — ready for J5 (Auth & Roles) & J6 (Public pages)
 **Last updated:** 2026-12-31
 
 Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
@@ -9,8 +9,8 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 ---
 
 ## Now / Next / Blockers
-- **Now:** J3 Part 2 complete & undergoing final verification (owner selected Concept B — Mission Crest + stylized "Ingenium Science Academy" wordmark: 4 standalone SVGs, favicon/PWA icon set, `manifest.webmanifest`, 1200×630 `og-image.png`, updated registry & `/dev/styleguide`)
-- **Next:** J4 (Database, Security Rules & Seed Data) & J6 (Public pages); retry the 5 Week 2 Nano Banana subject illustrations once quota resets (~11:30 PM ET)
+- **Now:** J4 — Database, Security Rules & Seed Data complete & verified (17 tables, 5 enums, 6 helpers, least-privilege RLS on every table, 3 safe public views, 2 approved-only RPCs, 3 storage buckets, idempotent `seed.sql`, transactional `rls_tests.sql`, `db:verify` 20/20, and strict `src/types/database.ts`)
+- **Next:** J5 (Auth & Roles) & J6 (Public pages); run live `supabase db reset` + `supabase/tests/rls_tests.sql` once Docker Desktop & Supabase CLI are set up; retry the 5 Week 2 Nano Banana subject illustrations once quota resets (~11:30 PM ET)
 - **Blockers / needed from owner (to finish J1 remote items & J3 Week 2 images):**
   - **Nano Banana quota (`429 RESOURCE_EXHAUSTED`, resets ~11:30 PM ET 2026-12-31):** The 5 Week 2 Apply subject illustrations (`medicine-health`, `materials-food`, `engineering-robotics`, `climate-environment`, `space-exploration`) are on hold. **Owner rule:** only Nano Banana images are allowed — do NOT include custom 3D/code-rendered stand-ins.
   - **GitHub:** Create remote repository and push local repo (`git remote add origin ...` + `git push -u origin main`)
@@ -49,8 +49,9 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 - [ ] FAQ, Contact, Donate placeholder
 
 ### Phase 3 — Database
-- [ ] Schema + RLS policies
-- [ ] Seed placeholder subjects, divisions, settings
+- [x] J4: Schema, RLS policies, public views/RPCs, and storage buckets (`supabase/migrations/*.sql`, `supabase/config.toml`)
+- [x] J4: Seed placeholder subjects, divisions, sessions, settings (`supabase/seed.sql`), RLS tests (`supabase/tests/rls_tests.sql`), `scripts/verify-db-sql.mjs`, and generated DB types (`src/types/database.ts`, `src/types/index.ts`)
+- [!] J4 (local runtime — owner): Run live `supabase start` / `supabase db reset` and `psql ... -f supabase/tests/rls_tests.sql` once Docker Desktop & Supabase CLI are available
 
 ### Phase 4 — Auth & registration
 - [ ] Parent sign-up/login, student username login
@@ -100,6 +101,8 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 | 2026-12-31 | J3 swarm (`infra`) | Logged owner rule (100% Nano Banana artwork only — no non-Nano-Banana stand-ins) and marked the 5 Week 2 subject illustrations `[!]` blocked on Nano Banana quota reset (~23:30 ET) |
 | 2026-12-31 | J3 swarm (`infra`) | Created `src/lib/assets/registry.ts` (13 ready Nano Banana WebPs + 5 pending Week 2 subject slots + 4 pending final SVG logo slots, all with descriptive alt text) and added Section 10 (Assets, Illustrations, `SubjectBadge` & `XP_LEVELS`) to `/dev/styleguide` |
 | 2026-12-31 | J3 swarm (`visuals` + `infra`) | Completed J3 Part 2 for owner-selected Concept B (Mission Crest) + stylized "Ingenium Science Academy" wordmark: 4 standalone SVG lockups (`public/logo-*.svg`), favicon/PWA icon set, `manifest.webmanifest`, 1200×630 `og-image.png`, root metadata wiring, updated `src/lib/assets/registry.ts`, and `/dev/styleguide` brand files & OG card preview |
+| 2026-12-31 | J4 swarm (`infra`) | Created clean local git checkpoint commit `70851e6` saving all verified J1–J3 work (zero secrets staged); marked Phase 3 / J4 `[~]` in progress; confirmed Docker daemon stopped & `supabase`/`psql` CLIs not installed locally |
+| 2026-12-31 | J4 swarm (`db-architect` + `scaffold` + `infra` + `verifier`) | Completed and verified J4 (Database, Security Rules & Seed Data): `supabase/config.toml`, 3 SQL migrations (17 tables, 5 enums, 6 `SECURITY DEFINER` helpers, RLS on all 17 tables, 3 safe public views, 2 approved-only RPCs, 3 storage buckets), idempotent `supabase/seed.sql`, transactional `supabase/tests/rls_tests.sql`, `scripts/verify-db-sql.mjs` (`db:verify` 20/20), and strict `src/types/database.ts` + `src/types/index.ts`. Passed `db:verify`, `format:check`, `lint`, `typecheck`, and `build` (all exit 0); live `supabase db reset` + `rls_tests.sql` execution awaits Docker Desktop / Supabase CLI |
 
 ---
 
