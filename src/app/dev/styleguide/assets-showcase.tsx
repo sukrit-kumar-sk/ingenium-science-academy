@@ -124,13 +124,17 @@ const BADGE_SHOWCASE_ITEMS: Array<{
 export function AssetsShowcase() {
   const [previewXp, setPreviewXp] = React.useState(380);
   const progress = getXpProgress(previewXp);
+  const readySubjectCount = SUBJECT_ASSETS.filter(
+    (asset) => asset.status === "ready"
+  ).length;
+  const pendingSubjectCount = SUBJECT_ASSETS.length - readySubjectCount;
 
   return (
     <Section id="assets" spacing="compact" className="border-t border-white/8">
       <SectionHeading
         eyebrow="10 · Brand Assets, Illustrations & Badges"
         title="Mission Crest SVGs, Open Graph Card, Nano Banana Art & Badges"
-        description="Final Concept B SVG lockups, favicons/manifest, 1200×630 Open Graph preview, 13 ready Nano Banana WebPs (< 200 KB each), hexagonal SubjectBadge states, and the 5-tier XP level system."
+        description="Final Concept B SVG lockups, favicons/manifest, 1200×630 Open Graph preview, all 18/18 genuine Nano Banana WebPs (< 200 KB each, including 10/10 subjects), hexagonal SubjectBadge states, and the 5-tier XP level system."
       />
 
       <div className="space-y-12">
@@ -358,7 +362,7 @@ export function AssetsShowcase() {
           </div>
         </div>
 
-        {/* C. Subject Illustrations (5 Ready + 5 Pending Quota) */}
+        {/* C. Subject Illustrations (10/10 Ready Nano Banana WebPs) */}
         <div className="space-y-4 border-t border-white/[0.08] pt-10">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -366,17 +370,20 @@ export function AssetsShowcase() {
                 Subject Illustrations (100% Nano Banana Policy)
               </h3>
               <p className="text-sm text-ink-300">
-                5 Week 1 Discover transparent WebPs are ready; 5 Week 2 Apply
-                slots remain clean placeholders until Nano Banana quota resets.
+                All {readySubjectCount}/{SUBJECT_ASSETS.length} Week 1 Discover
+                and Week 2 Apply transparent WebP illustrations are ready (each
+                strictly under 200 KB).
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
               <StatusBadge variant="approved" dot>
-                5 ready
+                {readySubjectCount}/{SUBJECT_ASSETS.length} ready
               </StatusBadge>
-              <StatusBadge variant="pending" dot>
-                5 awaiting quota reset
-              </StatusBadge>
+              {pendingSubjectCount > 0 && (
+                <StatusBadge variant="pending" dot>
+                  {pendingSubjectCount} awaiting quota reset
+                </StatusBadge>
+              )}
             </div>
           </div>
 

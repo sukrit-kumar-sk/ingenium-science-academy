@@ -27,3 +27,22 @@ export {
   type StudentLoginInput,
   type StudentLoginValues,
 } from "./auth";
+export {
+  registrationChildSchema,
+  registrationChildStepSchema,
+  registrationConsentsSchema,
+  registrationEmergencyContactSchema,
+  registrationParentSchema,
+  registrationSubmitSchema,
+  type RegistrationChildInput,
+  type RegistrationChildStepInput,
+  type RegistrationChildValues,
+  type RegistrationConsentsInput,
+  type RegistrationConsentsValues,
+  type RegistrationEmergencyContactInput,
+  type RegistrationEmergencyContactValues,
+  type RegistrationParentInput,
+  type RegistrationParentValues,
+  type RegistrationSubmitInput,
+  type RegistrationSubmitValues,
+} from "./registration";

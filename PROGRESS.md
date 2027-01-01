@@ -1,7 +1,7 @@
 # PROGRESS.md — Ingenium Science Academy Work Tracker
 
-**Current status:** 🟢 Phase 4 / J5 (Authentication & Roles) complete & verified (J1–J6 verified; live Supabase auth sign-in testing awaits owner Supabase project setup)
-**Current phase:** Phase 4 — Auth & Registration (J5 complete; ready for J7 Registration & J8 Staff Dashboard)
+**Current status:** 🟢 J1–J7 verified & complete (including J3 100% complete with all 10/10 Nano Banana subjects!)
+**Current phase:** Phase 4 — Auth & Registration (J5 + J7 complete; ready for J8 Staff Dashboard, J9 Parent Dashboard, J10 Student Dashboard)
 **Last updated:** 2026-12-31
 
 Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
@@ -9,10 +9,10 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 ---
 
 ## Now / Next / Blockers
-- **Now:** J5 — Authentication & Roles complete & verified (Supabase browser/server/admin clients, Next.js 16 `src/proxy.ts` role & approval guard, hardened `handle_new_auth_user()` trigger + `bootstrap-first-staff.sql`, rate-limited server-side student username login, SHA-256 staff invites, split-screen `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/auth/invite`, `/pending-approval`, and role-guarded dashboard shells; live auth sign-in testing awaits owner Supabase project setup)
-- **Next:** J7 (Multi-step Registration Wizard) → J8/J9/J10 (Dashboards); retry the 5 Week 2 Nano Banana subject illustrations once quota resets; run live `supabase db reset`, `rls_tests.sql`, and live auth tests once owner Supabase / Docker setup is ready
-- **Blockers / needed from owner (to finish J1 remote items & J3 Week 2 images):**
-  - **Nano Banana quota (`429 RESOURCE_EXHAUSTED`, resets ~11:30 PM ET 2026-12-31):** The 5 Week 2 Apply subject illustrations (`medicine-health`, `materials-food`, `engineering-robotics`, `climate-environment`, `space-exploration`) are on hold. **Owner rule:** only Nano Banana images are allowed — do NOT include custom 3D/code-rendered stand-ins.
+- **Now:** J7 (6-step Registration Wizard `/register`, live username check, transactional submit, draft `docs/CODE_OF_CONDUCT.md`) AND J3 (100% complete: all 10/10 Nano Banana subjects + 5 scene/astronauts + Concept B Mission Crest SVGs, favicons, manifest & OG image) complete & verified!
+- **Next:** J8 (Staff Dashboard), J9 (Parent Dashboard), and J10 (Student Dashboard); run live `supabase db reset`, `rls_tests.sql`, and live auth/registration tests once owner Supabase / Docker setup is ready
+- **Blockers / needed from owner (external accounts & approvals):**
+  - **Code of Conduct approval:** Review & approve draft `docs/CODE_OF_CONDUCT.md` before registration opens.
   - **GitHub:** Create remote repository and push local repo (`git remote add origin ...` + `git push -u origin main`)
   - **Supabase:** Create free Supabase account & project, install Supabase CLI + start Docker Desktop, run `supabase init` & `supabase start` (local dev) and `supabase link` (remote project)
   - **Vercel:** Create Vercel account, connect GitHub repo (enable branch preview deploys), add the 5 env vars from `.env.example`, and verify the live `*.vercel.app` URL
@@ -36,7 +36,7 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 - [!] J1 (owner): Create GitHub repo + connect Vercel + add env vars for live deploy
 - [x] J3 (Part 1): Shared illustration prompt (`docs/illustration-prompt.md`), 3 Nano Banana logo concepts, 5 scene/astronaut/hero-fallback WebPs, 5 Week 1 subject WebPs, `SubjectBadge` + `XP_LEVELS`, asset registry, and `/dev/styleguide` showcase
 - [x] J3 (Part 2): Owner selected Concept B (Mission Crest) → 4 standalone SVG lockups (`horizontal`, `stacked`, `mark`, `white`), stylized `BrandLogo`, favicon set, Apple touch icon, PWA icons + `manifest.webmanifest`, and 1200×630 Open Graph image (`og-image.png`)
-- [!] J3 (blocked — quota): 5 Week 2 subject illustrations (`medicine-health`, `materials-food`, `engineering-robotics`, `climate-environment`, `space-exploration`) — awaiting Nano Banana quota reset (~11:30 PM ET; 100% Nano Banana artwork only)
+- [x] J3 (100% complete): All 5 Week 2 subject illustrations (`medicine-health`, `materials-food`, `engineering-robotics`, `climate-environment`, `space-exploration`) generated with Nano Banana, converted to `< 200 KB` transparent WebPs, and wired into `registry.ts`, `seed.sql`, `seed-fallback.ts`, `/curriculum`, and `/dev/styleguide` (10/10 subjects ready!)
 
 ### Phase 1 — Design system & layout
 - [x] J2: Colors, fonts, tokens, and base UI components (`globals.css`, `src/components/ui/*`)
@@ -55,7 +55,7 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 
 ### Phase 4 — Auth & registration
 - [x] J5: Parent sign-up/login, student username login, staff invites, password resets, and role-based route protection (live auth sign-in testing awaits owner Supabase project setup)
-- [ ] J7: Multi-step registration wizard
+- [x] J7: Multi-step registration wizard (`/register`, live username check, transactional submit, draft `docs/CODE_OF_CONDUCT.md` awaiting owner review)
 - [ ] J9: Parent dashboard
 
 ### Phase 5 — Staff dashboard
@@ -107,6 +107,8 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 | 2026-12-31 | J6 swarm (`scaffold` + `visuals` + `marketing-pages` + `visual-qa` + `verifier` + `infra`) | Completed and verified J6 (Public Marketing Pages): public Supabase data layer + seed fallback (zero hard-coded camp data or leaked links), ET + local `SessionTimeRange` & registration window logic, Zod + honeypot + rate-limited `/api/contact`, `sitemap.ts` & `robots.ts`, interactive R3F 3D Atom Hero w/ reduced-motion & WebGL Nano Banana fallback, `FlipCountdown`, `ScientistQuiz`, and all 6 public pages (`/`, `/about`, `/curriculum`, `/faq`, `/contact`, `/donate`). Passed visual QA 18/18 route×viewport checks + reduced motion + WebGL fallback, `format:check`, `lint`, `typecheck`, `build`, and live HTTP/API smoke tests |
 | 2026-12-31 | J5 swarm (`infra`) | Started J5 (Authentication & Roles): marked Phase 4 / J5 `[~]` in progress in `PROGRESS.md`; standing by for `@db-architect` auth trigger check and `@verifier` gate completion |
 | 2026-12-31 | J5 swarm (`db-architect` + `scaffold` + `visuals` + `visual-qa` + `verifier` + `infra`) | Completed and verified J5 (Authentication & Roles): migration `20270101000004_auth_triggers.sql` (`handle_new_auth_user()` hard-coding `role = 'parent'`), `supabase/bootstrap-first-staff.sql`, Supabase browser/server/admin clients, Next.js 16 `src/proxy.ts` role & approval guard, rate-limited `/api/auth/student-login` & `/api/auth/staff-invite/accept`, `/auth/callback`, `/auth/signout`, split-screen `/login`, `/signup`, `/forgot-password`, `/reset-password`, `/auth/invite`, `/pending-approval`, and role-guarded `/student`, `/parent`, `/staff` shells. Passed `db:verify` 24/24, bundle leak scan (43/43 chunks clean), `format:check`, `lint`, `typecheck`, `build` (26/26), live route/API smoke tests, and visual QA 18/18 (live sign-in testing awaits owner Supabase setup) |
+| 2026-12-31 | J7 swarm (`infra`) | Started J7 (Registration Flow) & final 5 Week 2 Nano Banana subjects: marked J7 `[~]` in progress in `PROGRESS.md` and drafted `docs/CODE_OF_CONDUCT.md` (awaiting owner review/approval) |
+| 2026-12-31 | J7 swarm (`scaffold` + `visuals` + `illustrator` + `infra` + `visual-qa` + `verifier`) | Completed and verified J7 (6-step Registration Wizard `/register`, live `/api/registration/check-username`, rate-limited transactional `/api/registration/submit`, zero-password `localStorage` autosave, optional Google email, grade-recommendation advisory, rocket confirmation screen, draft `docs/CODE_OF_CONDUCT.md`) AND completed J3 100% (all 5 Week 2 Nano Banana transparent WebPs `< 200 KB`, 10/10 subjects wired across `registry.ts`, `seed.sql`, `seed-fallback.ts`, `/curriculum`, `/dev/styleguide`). Passed `db:verify` 24/24, `format:check`, `lint`, `typecheck`, `build` 29/29, live API/route smoke tests, and visual QA across 1280/768/375px |
 
 ---
 

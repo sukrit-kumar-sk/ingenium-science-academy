@@ -1,0 +1,74 @@
+import { Suspense } from "react";
+import type { Metadata } from "next";
+import {
+  AuroraGlow,
+  Footer,
+  Navbar,
+  PageHeader,
+  Section,
+  Starfield,
+} from "@/components/layout";
+import { RegistrationWizard } from "@/components/registration";
+import { AtomSpinner } from "@/components/ui";
+import { getPublicHomeData } from "@/lib/supabase";
+import { formatCampDateRange } from "@/lib/time";
+
+export const metadata: Metadata = {
+  title: "Register",
+  description:
+    "Register your young scientist for Ingenium Science Academy — a free live virtual science summer camp for grades K–8.",
+  openGraph: {
+    title: "Register | Ingenium Science Academy",
+    description:
+      "Enroll your child in Ingenium Science Academy in 6 quick steps. Free for grades K–8.",
+  },
+};
+
+export default async function RegisterPage() {
+  const { settings, divisions, totalSeatsLeft } = await getPublicHomeData();
+  const dateRangeCompact = formatCampDateRange(
+    settings.campStartDate,
+    settings.campEndDate
+  );
+
+  return (
+    <div className="relative flex min-h-screen flex-col bg-space-950 text-ink-50">
+      <Starfield />
+      <Navbar />
+
+      <main className="relative z-10 flex-1">
+        {/* Hero Header pulling seamlessly behind sticky transparent navbar */}
+        <section className="relative -mt-[72px] overflow-x-clip pt-[calc(72px+2.5rem)] pb-6 sm:pt-[calc(72px+3.5rem)] sm:pb-8">
+          <AuroraGlow variant="hero" />
+
+          <div className="relative z-10 mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+            <PageHeader
+              eyebrow={`Virtual Science Camp · ${dateRangeCompact}`}
+              title="Register for Ingenium"
+              highlight="Ingenium"
+              subtitle="Sign up as a parent or guardian in 6 quick steps. Free admission, live online sessions, and zero supply kits required."
+            />
+          </div>
+        </section>
+
+        <Section spacing="compact" className="pb-16 md:pb-24">
+          <Suspense
+            fallback={
+              <div className="flex justify-center py-20">
+                <AtomSpinner size="lg" label="Loading registration wizard" />
+              </div>
+            }
+          >
+            <RegistrationWizard
+              settings={settings}
+              divisions={divisions}
+              totalSeatsLeft={totalSeatsLeft}
+            />
+          </Suspense>
+        </Section>
+      </main>
+
+      <Footer contactEmail={settings.contactEmail} />
+    </div>
+  );
+}

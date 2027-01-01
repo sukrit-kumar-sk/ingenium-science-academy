@@ -136,8 +136,8 @@ ON CONFLICT (id) DO UPDATE SET
 
 -- -----------------------------------------------------------------------------
 -- 3. Placeholder Subjects (10 weekdays: Mon Jul 12 – Fri Jul 23, 2027)
---    Week 1 = Discover (Days 1-5, ready Nano Banana illustrations)
---    Week 2 = Apply    (Days 6-10, image_url NULL pending Nano Banana quota)
+--    Week 1 = Discover (Days 1-5) & Week 2 = Apply (Days 6-10)
+--    All 10 subjects use 100% Nano Banana transparent WebP illustrations.
 -- -----------------------------------------------------------------------------
 INSERT INTO public.subjects (
   camp_year,
@@ -236,7 +236,7 @@ VALUES
     '11111111-1111-4111-8111-000000000001',
     '#34D399',
     'HeartPulse',
-    NULL
+    '/images/subjects/medicine-health.webp'
   ),
   (
     2027,
@@ -250,7 +250,7 @@ VALUES
     '11111111-1111-4111-8111-000000000002',
     '#C084FC',
     'Atom',
-    NULL
+    '/images/subjects/materials-food.webp'
   ),
   (
     2027,
@@ -264,7 +264,7 @@ VALUES
     '11111111-1111-4111-8111-000000000003',
     '#38D6F5',
     'Bot',
-    NULL
+    '/images/subjects/engineering-robotics.webp'
   ),
   (
     2027,
@@ -278,7 +278,7 @@ VALUES
     '11111111-1111-4111-8111-000000000001',
     '#F59E0B',
     'Leaf',
-    NULL
+    '/images/subjects/climate-environment.webp'
   ),
   (
     2027,
@@ -292,7 +292,7 @@ VALUES
     '11111111-1111-4111-8111-000000000004',
     '#818CF8',
     'Rocket',
-    NULL
+    '/images/subjects/space-exploration.webp'
   )
 ON CONFLICT (camp_year, day_number) DO UPDATE SET
   date = EXCLUDED.date,

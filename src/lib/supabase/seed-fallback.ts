@@ -277,7 +277,7 @@ export const FALLBACK_SUBJECTS: readonly PublicSubjectRecord[] = [
     teacher_id: "11111111-1111-4111-8111-000000000001",
     accent_color: "#34D399",
     icon_name: "HeartPulse",
-    image_url: null,
+    image_url: "/images/subjects/medicine-health.webp",
     paired_subject_id: 1,
   },
   {
@@ -295,7 +295,7 @@ export const FALLBACK_SUBJECTS: readonly PublicSubjectRecord[] = [
     teacher_id: "11111111-1111-4111-8111-000000000002",
     accent_color: "#C084FC",
     icon_name: "Atom",
-    image_url: null,
+    image_url: "/images/subjects/materials-food.webp",
     paired_subject_id: 2,
   },
   {
@@ -313,7 +313,7 @@ export const FALLBACK_SUBJECTS: readonly PublicSubjectRecord[] = [
     teacher_id: "11111111-1111-4111-8111-000000000003",
     accent_color: "#38D6F5",
     icon_name: "Bot",
-    image_url: null,
+    image_url: "/images/subjects/engineering-robotics.webp",
     paired_subject_id: 3,
   },
   {
@@ -331,7 +331,7 @@ export const FALLBACK_SUBJECTS: readonly PublicSubjectRecord[] = [
     teacher_id: "11111111-1111-4111-8111-000000000001",
     accent_color: "#F59E0B",
     icon_name: "Leaf",
-    image_url: null,
+    image_url: "/images/subjects/climate-environment.webp",
     paired_subject_id: 4,
   },
   {
@@ -349,7 +349,7 @@ export const FALLBACK_SUBJECTS: readonly PublicSubjectRecord[] = [
     teacher_id: "11111111-1111-4111-8111-000000000004",
     accent_color: "#818CF8",
     icon_name: "Rocket",
-    image_url: null,
+    image_url: "/images/subjects/space-exploration.webp",
     paired_subject_id: 5,
   },
 ];

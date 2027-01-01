@@ -100,12 +100,9 @@ export interface BrandIconAsset extends ReadyImageAsset {
 
 export const MANIFEST_PATH = "/manifest.webmanifest" as const;
 
-const QUOTA_PENDING_REASON = "Awaiting Nano Banana quota reset";
-
 /**
- * Subject illustration catalog (10 total):
- * - 5 Week 1 Discover subjects are ready (100% Nano Banana transparent WebPs).
- * - 5 Week 2 Apply subjects are pending Nano Banana quota reset (no non-Nano-Banana stand-ins).
+ * Subject illustration catalog (10/10 ready — 100% genuine Nano Banana transparent WebPs):
+ * - 5 Week 1 Discover subjects + 5 Week 2 Apply subjects.
  */
 export const SUBJECT_ASSETS: readonly SubjectAsset[] = [
   {
@@ -184,13 +181,13 @@ export const SUBJECT_ASSETS: readonly SubjectAsset[] = [
     group: "apply",
     accentColor: "#34D399",
     iconName: "HeartPulse",
-    status: "pending",
+    status: "ready",
     source: "nano-banana",
-    src: null,
+    src: "/images/subjects/medicine-health.webp",
     width: 800,
     height: 800,
-    alt: "Planned Nano Banana 3D emerald holographic heart pulse, stethoscope, and biotech capsule illustration",
-    pendingReason: QUOTA_PENDING_REASON,
+    fileSizeKb: 83.3,
+    alt: "Glossy 3D emerald holographic heart pulse floating beside a sleek gold-trimmed stethoscope and glowing biotech capsule",
   },
   {
     key: "materials-food",
@@ -198,13 +195,13 @@ export const SUBJECT_ASSETS: readonly SubjectAsset[] = [
     group: "apply",
     accentColor: "#C084FC",
     iconName: "Atom",
-    status: "pending",
+    status: "ready",
     source: "nano-banana",
-    src: null,
+    src: "/images/subjects/materials-food.webp",
     width: 800,
     height: 800,
-    alt: "Planned Nano Banana 3D purple and gold molecular crystal lattice, culinary lab sphere, and glass beaker illustration",
-    pendingReason: QUOTA_PENDING_REASON,
+    fileSizeKb: 91.4,
+    alt: "Glossy 3D luminous purple and brushed-gold molecular crystal lattice hovering beside a futuristic culinary lab sphere and glass beaker",
   },
   {
     key: "engineering-robotics",
@@ -212,13 +209,13 @@ export const SUBJECT_ASSETS: readonly SubjectAsset[] = [
     group: "apply",
     accentColor: "#38D6F5",
     iconName: "Bot",
-    status: "pending",
+    status: "ready",
     source: "nano-banana",
-    src: null,
+    src: "/images/subjects/engineering-robotics.webp",
     width: 800,
     height: 800,
-    alt: "Planned Nano Banana 3D cyan and gold friendly futuristic lab robot with glowing gears and circuit core",
-    pendingReason: QUOTA_PENDING_REASON,
+    fileSizeKb: 110.8,
+    alt: "Friendly glossy 3D futuristic lab robot accented in brushed gold and electric cyan with glowing gears and a luminous circuit core",
   },
   {
     key: "climate-environment",
@@ -226,13 +223,13 @@ export const SUBJECT_ASSETS: readonly SubjectAsset[] = [
     group: "apply",
     accentColor: "#F59E0B",
     iconName: "Leaf",
-    status: "pending",
+    status: "ready",
     source: "nano-banana",
-    src: null,
+    src: "/images/subjects/climate-environment.webp",
     width: 800,
     height: 800,
-    alt: "Planned Nano Banana 3D amber and emerald sleek wind turbine, solar panel, and glowing leafy Earth illustration",
-    pendingReason: QUOTA_PENDING_REASON,
+    fileSizeKb: 103.8,
+    alt: "Glossy 3D amber and emerald clean-energy diorama featuring a sleek wind turbine, solar panel, and glowing leafy Earth",
   },
   {
     key: "space-exploration",
@@ -240,13 +237,13 @@ export const SUBJECT_ASSETS: readonly SubjectAsset[] = [
     group: "apply",
     accentColor: "#818CF8",
     iconName: "Rocket",
-    status: "pending",
+    status: "ready",
     source: "nano-banana",
-    src: null,
+    src: "/images/subjects/space-exploration.webp",
     width: 800,
     height: 800,
-    alt: "Planned Nano Banana 3D indigo and gold futuristic rocket launching past a cratered moon and satellite",
-    pendingReason: QUOTA_PENDING_REASON,
+    fileSizeKb: 108.3,
+    alt: "Glossy 3D cosmic indigo and gold futuristic rocket launching past a stylized cratered moon and orbiting satellite",
   },
 ] as const;
 
