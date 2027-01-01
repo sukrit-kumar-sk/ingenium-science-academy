@@ -48,9 +48,13 @@ export async function proxy(request: NextRequest) {
     isConfiguredSupabaseEnv(url) && isConfiguredSupabaseEnv(anonKey);
 
   if (!configured) {
-    // In unconfigured preview mode, block role dashboards cleanly while
-    // allowing public pages and the non-sensitive pending-approval view to load.
-    if (needsDashboardGuard) {
+    // In unconfigured preview mode, block bare role dashboard routes cleanly
+    // while allowing explicit `?preview=1` inspection of fictional preview data
+    // (never checked when Supabase IS configured).
+    const isExplicitPreview =
+      request.nextUrl.searchParams.get("preview") === "1";
+
+    if (needsDashboardGuard && !isExplicitPreview) {
       const loginUrl = new URL("/login", request.url);
       loginUrl.searchParams.set("notice", "setup-required");
       loginUrl.searchParams.set("next", `${pathname}${search}`);

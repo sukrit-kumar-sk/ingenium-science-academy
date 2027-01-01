@@ -77,3 +77,14 @@ export {
   type TeacherUpsertInput,
   type UpdateRegistrationStatusInput,
 } from "./staff";
+export {
+  feedbackSurveySchema,
+  parentResetChildPasswordSchema,
+  parentUpdateChildInfoSchema,
+  type FeedbackSurveyInput,
+  type FeedbackSurveyValues,
+  type ParentResetChildPasswordInput,
+  type ParentResetChildPasswordValues,
+  type ParentUpdateChildInfoInput,
+  type ParentUpdateChildInfoValues,
+} from "./parent";
