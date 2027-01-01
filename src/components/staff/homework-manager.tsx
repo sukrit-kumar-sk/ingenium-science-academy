@@ -504,7 +504,14 @@ export function HomeworkManager({
               <ClipboardCheck className="size-4" aria-hidden="true" />
               <span>Split-View Grading</span>
               {needsGradingCount > 0 && (
-                <span className="ml-0.5 rounded-full bg-warning/25 px-1.5 py-0.5 text-[11px] font-semibold text-warning">
+                <span
+                  className={cn(
+                    "ml-0.5 rounded-full border px-1.5 py-0.5 text-[11px] font-semibold",
+                    activeTab === "grading"
+                      ? "border-space-950/30 bg-space-950/20 text-space-950"
+                      : "border-warning/30 bg-warning/20 text-warning"
+                  )}
+                >
                   {needsGradingCount} Needs Grading
                 </span>
               )}

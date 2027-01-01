@@ -390,6 +390,45 @@ export type Database = {
         };
         Relationships: [];
       };
+      email_logs: {
+        Row: {
+          created_at: string;
+          error_message: string | null;
+          id: string;
+          provider_message_id: string | null;
+          recipient_email: string;
+          sent_at: string;
+          status: string;
+          subject: string;
+          template_key: string;
+          updated_at: string;
+        };
+        Insert: {
+          created_at?: string;
+          error_message?: string | null;
+          id?: string;
+          provider_message_id?: string | null;
+          recipient_email: string;
+          sent_at?: string;
+          status: string;
+          subject: string;
+          template_key: string;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          error_message?: string | null;
+          id?: string;
+          provider_message_id?: string | null;
+          recipient_email?: string;
+          sent_at?: string;
+          status?: string;
+          subject?: string;
+          template_key?: string;
+          updated_at?: string;
+        };
+        Relationships: [];
+      };
       emergency_contacts: {
         Row: {
           created_at: string;

@@ -46,6 +46,9 @@ export type EmergencyContact = Tables<"emergency_contacts">;
 export type EmergencyContactInsert = TablesInsert<"emergency_contacts">;
 export type EmergencyContactUpdate = TablesUpdate<"emergency_contacts">;
 
+export type EmailLog = Tables<"email_logs">;
+export type EmailLogInsert = TablesInsert<"email_logs">;
+
 export type Consent = Tables<"consents">;
 export type ConsentInsert = TablesInsert<"consents">;
 

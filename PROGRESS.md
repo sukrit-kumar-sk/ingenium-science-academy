@@ -1,7 +1,7 @@
 # PROGRESS.md — Ingenium Science Academy Work Tracker
 
-**Current status:** 🟢 Jobs 11 & 12 (Homework System + Attendance, Badges, XP & Certificate PDF) complete & verified (J1–J12 verified!)
-**Current phase:** Phase 6/7 complete — ready for J13 (Emails), J14 (QA/Security/Lighthouse), and J15 (Launch & Handoff)
+**Current status:** 🟢 ALL JOBS J1–J15 CODE-COMPLETE & VERIFIED (ready for owner launch via `docs/LAUNCH_CHECKLIST.md`)
+**Current phase:** Phase 9 — Launch & Handoff complete (code-ready; owner external launch steps remain)
 **Last updated:** 2027-01-01
 
 Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
@@ -9,8 +9,8 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 ---
 
 ## Now / Next / Blockers
-- **Now:** J11 (Homework quizzes, private signed-URL uploads & staff split-view grading) & J12 (10-day attendance grid, badge/XP engine, celebrations & landscape PDF certificate) complete & verified!
-- **Next:** J13 (Resend emails), J14 (QA/security/Lighthouse), and J15 (Launch & handoff); run live `supabase db reset`, `rls_tests.sql`, and live E2E tests once owner Supabase / Docker setup is ready
+- **Now:** **All jobs J1–J15 code-complete & verified!** Production emails (`src/lib/email/*`, `email_logs`, cron), security headers/CSP, `docs/STAFF_GUIDE.md`, and `docs/LAUNCH_CHECKLIST.md` are all in place and green (`db:verify` 25/25, `build` 47/47, zero secret leaks across 71 static chunks).
+- **Next:** Owner executes final deployment steps in `docs/LAUNCH_CHECKLIST.md` (push GitHub, apply Supabase migrations + seed + `bootstrap-first-staff.sql`, verify Resend domain, set Vercel env vars + `CRON_SECRET`, run live Playwright E2E + Lighthouse, and remove/protect `/dev/styleguide`).
 - **Blockers / needed from owner (external accounts & approvals):**
   - **Code of Conduct approval:** Review & approve draft `docs/CODE_OF_CONDUCT.md` before registration opens.
   - **GitHub:** Create remote repository and push local repo (`git remote add origin ...` + `git push -u origin main`)
@@ -74,13 +74,12 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 - [x] J12: Certificate PDF (`/api/certificate/[studentId]`)
 
 ### Phase 8 — Emails
-- [ ] Registration received / approved / camp-starts reminder
+- [x] J13: Resend templates, send helper, `email_logs` migration & camp-starts-Monday cron (`/api/cron/camp-reminder`)
 
 ### Phase 9 — Polish & launch
-- [ ] Responsive + accessibility pass
-- [ ] Playwright E2E + RLS tests
-- [ ] Lighthouse ≥ 90
-- [ ] Production deploy
+- [x] J14: Security headers (CSP, X-Frame-Options, Referrer-Policy, Permissions-Policy), bundle leak audit & J11 contrast polish
+- [x] J15: `docs/STAFF_GUIDE.md`, `docs/LAUNCH_CHECKLIST.md` & handoff checkpoint (code-ready; owner launch actions listed in `docs/LAUNCH_CHECKLIST.md`)
+- [!] Owner production launch (`docs/LAUNCH_CHECKLIST.md`: Supabase push, Resend domain, Vercel env vars, Playwright live E2E & Lighthouse)
 
 ---
 
@@ -114,6 +113,8 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 | 2027-01-01 | J9/J10 swarm (`scaffold` + `marketing-pages` + `visuals` + `visual-qa` + `verifier` + `infra`) | Completed and verified Jobs 9 & 10 (Parent Portal `/parent` & kid-first Student Mission Control `/student*`): ownership-checked parent actions & approved-only `get_parent_approved_child_links()` RPC, `get_approved_student_sessions()` RPC, preview-only `resolveSimulatedNow()` time-travel engine, 5-state Today Card (`18px` text, `60px` gold `JOIN CLASS NOW`, `64px` mobile tab bar), Mission Map, Badges/XP ladder, Recordings, and Feedback Survey. Passed `db:verify` 24/24, `format:check`, `lint`, `typecheck`, `build` (42/42), bare `307` / preview `200` checks, and visual QA 13/13 across 1280/768/375px |
 | 2027-01-01 | J11/J12 swarm (`infra`) | Started Jobs 11 & 12 (Homework System + Attendance, Badges, XP & Certificate PDF): marked J11 & J12 `[~]` in progress in `PROGRESS.md`; standing by for `@verifier` gate completion before final update & git checkpoint commit |
 | 2027-01-01 | J11/J12 swarm (`scaffold` + `visuals` + `marketing-pages` + `visual-qa` + `verifier` + `infra`) | Completed and verified Jobs 11 & 12 (Homework System + Attendance, Badges, XP & Certificate PDF): Zod schemas, private `homework-uploads` signed-URL route (`/api/homework/upload-url`), interactive one-question-at-a-time student mission view (`/student/homework/[day]`), staff Assignments Builder & J/K split-view grading (`/staff/homework`), 10-day Attendance Grid w/ bulk Mark All Present (`/staff/attendance`), idempotent badge/XP engine & reduced-motion-safe confetti celebration, and landscape Certificate PDF (`/api/certificate/[studentId]`). Passed `db:verify` 24/24, `format:check`, `lint`, `typecheck`, `build` (46/46), live `.env.local` auth enforcement (`307` -> `/login`, `401` on API routes), preview PDF `200 application/pdf` (`9,528 bytes`, `%PDF-`), and visual QA 9/9 across 1280/768/375px |
+| 2027-01-01 | J13–J15 swarm (`infra`) | Started J13–J15: created `docs/STAFF_GUIDE.md` and `docs/LAUNCH_CHECKLIST.md`, marked J13/J14/J15 `[~]` in progress in `PROGRESS.md`; standing by for `@verifier` final gate before marking `[x]` and committing checkpoint |
+| 2027-01-01 | J13–J15 swarm (`db-architect` + `scaffold` + `infra` + `verifier`) | Completed and verified **J13 (Emails & Notifications)**, **J14 (Security Hardening & Polish)**, and **J15 (Launch & Handoff Docs)**: `20270101000005_email_log.sql` (`email_logs` staff-only RLS), 6 branded Resend templates (zero passwords, first name only), `sendCampEmail()`, `CRON_SECRET`-protected `/api/cron/camp-reminder` + `vercel.json`, `next.config.ts` security headers/CSP, `homework-manager.tsx` badge contrast fix, `.env.example` & DB types updates, `docs/STAFF_GUIDE.md`, and `docs/LAUNCH_CHECKLIST.md`. Passed `db:verify` 25/25, `format:check`, `lint`, `typecheck`, `build` (47/47), `71/71` static chunk leak scan, all 5 security headers on `/`, cron `401`, and all 10 public routes `200`. **All J1–J15 code complete!** |
 
 ---
 
