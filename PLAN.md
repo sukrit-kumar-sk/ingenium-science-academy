@@ -43,7 +43,7 @@ Week 1 = **Discover** (the science itself). Week 2 = **Apply** (real-world appli
 | 18 | Logo | Generated with Nano Banana (Gemini image gen) → cleaned into SVG. Atom/lightbulb mark + wordmark, blue & gold |
 | 19 | Session length | Usually **1 hour**, sometimes **1.5 hours** — length set per session by staff. Each day card shows a short agenda |
 | 20 | Experiments | **No hands-on experiments** — no supply lists or kits |
-| 21 | Registration window | Opens **~Mar 1, 2027**, closes **July 5, 2027** or when full (staff-editable). Homepage shows "Registration opens in…" / "Closes in…" |
+| 21 | Registration window | Opens **Jan 1, 2027 (open now)**, closes **July 5, 2027** or when full (staff-editable). Homepage shows "Registration opens in…" / "Closes in…" |
 | 22 | Google accounts | Student Google email is **optional**. Kids without one join via the division's Classroom code on a parent's account; Join button also links straight to Meet as fallback |
 | 23 | Online safety | Meet/Classroom links **only visible to logged-in, approved students**. Staff use Meet host controls. Parents agree to a **Camp Code of Conduct** at registration |
 | 24 | Recordings | Sessions recorded and posted directly in **Google Classroom** (only kids with recording consent appear on camera). Website links straight to Google Classroom rather than hosting recordings |

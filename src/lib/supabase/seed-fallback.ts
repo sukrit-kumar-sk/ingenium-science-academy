@@ -77,7 +77,7 @@ export const FALLBACK_CAMP_SETTINGS: PublicCampSettings = {
   campYear: 2027,
   campStartDate: "2027-07-12",
   campEndDate: "2027-07-23",
-  registrationOpensAt: "2027-03-01T09:00:00-05:00",
+  registrationOpensAt: "2027-01-01T00:00:00-05:00",
   registrationClosesAt: "2027-07-05T23:59:59-04:00",
   timezone: "America/New_York",
   contactEmail: "hello@ingeniumscience.example",

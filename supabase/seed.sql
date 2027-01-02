@@ -402,7 +402,7 @@ VALUES
   ),
   (
     'registration_opens_at',
-    '"2027-03-01T09:00:00-05:00"'::jsonb,
+    '"2027-01-01T00:00:00-05:00"'::jsonb,
     true,
     'Timestamp (US Eastern) when registration opens.'
   ),
@@ -444,7 +444,7 @@ VALUES
   ),
   (
     'internal_staff_notes',
-    '{"onboarding_checklist": "Replace placeholder Meet/Classroom links and teacher photos before March 1, 2027. All homework, assignments, quizzes, materials, feedback, and recordings live on Google Classroom; this site handles Attendance, Certificates of Completion, and Google Classroom links."}'::jsonb,
+    '{"onboarding_checklist": "Replace placeholder Meet/Classroom links and teacher photos before camp begins. All homework, assignments, quizzes, materials, feedback, and recordings live on Google Classroom; this site handles Attendance, Certificates of Completion, and Google Classroom links."}'::jsonb,
     false,
     'Private staff-only configuration notes (never exposed to anon or families).'
   )
