@@ -69,16 +69,17 @@ Use this checklist to take the verified codebase live on **GitHub + Supabase + V
   - `/` loads cleanly over HTTPS with security headers (`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Content-Security-Policy`).
   - `/sitemap.xml` and `/robots.txt` return HTTP `200` (and `/robots.txt` disallows `/student`, `/parent`, `/staff`, `/dev`, `/api`).
   - `/student`, `/parent`, `/staff` redirect unauthenticated visitors to `/login`.
+  - `/dev/styleguide` is **protected or disabled** (returns `404` or redirects to `/login` in production — never publicly exposes dev internals!).
   - `/api/certificate/preview?preview=1` returns HTTP `401` in live production mode.
 
 ---
 
 ## 6. Content, Safety & Final Pre-Launch Cleanup
 - [ ] Review and approve `docs/CODE_OF_CONDUCT.md` (policy version `2027-v1`).
+- [ ] Confirm **Google Classroom-first** scope messaging across public FAQs, dashboards, and emails (homework, assignments, quizzes, materials, feedback, and recordings live on Google Classroom; website handles Attendance, Certificate of Completion, and Google Classroom links).
 - [ ] Replace placeholder contact email, teacher bios/headshots, Google Classroom codes/links, and Meet links in `/staff`.
 - [ ] *(Recommended in `PLAN.md` §10)* Add a dedicated `/privacy` Privacy Policy page before opening registration.
-- [ ] **Remove or protect `/dev/styleguide`:** Delete `src/app/dev/styleguide/` (or gate it behind `staff` auth / `notFound()` in production) before public launch.
-- [ ] **End-to-end smoke test:** Register a test parent + child → approve in `/staff/registrations` → log in as student → verify `JOIN CLASS` appears → submit homework with a file upload → grade in `/staff/homework` → mark attendance → verify badge + XP → verify Certificate PDF downloads when attendance threshold is met → delete test records before opening registration!
+- [ ] **Verify `/dev/styleguide` protection:** Confirm `src/app/dev/styleguide/` is gated behind staff auth or returns `notFound()` in production (`NODE_ENV === "production"`) and never returns HTTP `200` unauthenticated on the live site.
 - [ ] **End-to-end smoke test:** Register a test parent + child → approve in `/staff/registrations` → log in as student → verify **Open Google Classroom** & **Join Class** appear (and `/student/homework` & `/student/recordings` show friendly Google Classroom handoff cards) → mark attendance in `/staff/attendance` → verify Certificate of Completion PDF downloads when attendance threshold (default ≥ 8/10) is met → delete test records before opening registration!
 
 ---

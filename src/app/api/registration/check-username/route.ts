@@ -9,6 +9,14 @@ import { studentUsernameSchema } from "@/lib/validation";
 const USERNAME_CHECK_LIMIT = 30;
 const USERNAME_CHECK_WINDOW_MS = 60 * 1000; // 1 minute
 
+function sanitizeErrorMessage(message: string | undefined): string {
+  if (!message) return "";
+  return message
+    .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, "[email]")
+    .replace(/https?:\/\/\S+/g, "[url]")
+    .slice(0, 200);
+}
+
 /**
  * GET /api/registration/check-username?username=...
  * Live debounced availability check for student usernames during registration.
@@ -78,6 +86,10 @@ export async function GET(request: NextRequest) {
       .maybeSingle();
 
     if (error) {
+      console.error("[api/registration/check-username] query failed", {
+        code: error.code ?? null,
+        message: sanitizeErrorMessage(error.message),
+      });
       return NextResponse.json(
         {
           available: false,
@@ -98,7 +110,11 @@ export async function GET(request: NextRequest) {
       },
       { status: 200 }
     );
-  } catch {
+  } catch (err) {
+    console.error("[api/registration/check-username] unexpected error", {
+      name: err instanceof Error ? err.name : "unknown",
+      message: err instanceof Error ? sanitizeErrorMessage(err.message) : "",
+    });
     return NextResponse.json(
       {
         available: false,

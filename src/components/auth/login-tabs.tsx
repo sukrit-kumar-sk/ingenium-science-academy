@@ -81,8 +81,15 @@ export function LoginTabs() {
   const nextParam = searchParams.get("next") ?? undefined;
   const noticeParam = searchParams.get("notice");
   const errorParam = searchParams.get("error");
+  const tabParam = searchParams.get("tab");
   const initialTab =
-    searchParams.get("tab") === "parent" ? "parent" : "student";
+    tabParam === "student"
+      ? "student"
+      : tabParam === "parent" ||
+          nextParam?.startsWith("/staff") ||
+          nextParam?.startsWith("/parent")
+        ? "parent"
+        : "student";
 
   const [activeTab, setActiveTab] = useState<string>(initialTab);
   const [studentFormError, setStudentFormError] = useState<string | null>(null);

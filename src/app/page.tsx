@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -193,7 +194,7 @@ const DIVISION_ACCENTS = [
   },
 ] as const;
 
-export default async function HomePage() {
+async function HomeContent() {
   const { settings, divisions, teachers, subjects, totalSeatsLeft } =
     await getPublicHomeData();
 
@@ -894,7 +895,39 @@ export default async function HomePage() {
         </Section>
       </main>
 
-      <Footer contactEmail={settings.contactEmail} />
+      <Footer
+        contactEmail={settings.contactEmail}
+        copyright={`© ${settings.campYear} ${settings.campName}. All rights reserved.`}
+      />
+    </>
+  );
+}
+
+function HomeFallback() {
+  return (
+    <>
+      <main className="relative z-10 flex-1">
+        <section className="relative -mt-[72px] pt-[calc(72px+4rem)] pb-24">
+          <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6">
+            <div className="h-7 w-56 animate-pulse rounded-full bg-space-800/80" />
+            <div className="mt-6 h-16 w-full max-w-2xl animate-pulse rounded-2xl bg-space-800/70" />
+            <div className="mt-4 h-20 w-full max-w-xl animate-pulse rounded-2xl bg-space-800/50" />
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+export default function HomePage() {
+  return (
+    <div className="relative flex min-h-screen flex-col bg-space-950 text-ink-50">
+      <Starfield />
+      <Navbar />
+      <Suspense fallback={<HomeFallback />}>
+        <HomeContent />
+      </Suspense>
     </div>
   );
 }

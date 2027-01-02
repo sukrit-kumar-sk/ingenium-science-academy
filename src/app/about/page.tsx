@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Image from "next/image";
 import {
@@ -26,6 +27,10 @@ import {
 } from "@/components/layout";
 import { RegistrationCtaBanner } from "@/components/marketing/registration-cta-banner";
 import {
+  parseTeacherName,
+  TeacherPlaceholderBadge,
+} from "@/components/marketing/teacher-display";
+import {
   Avatar,
   AvatarFallback,
   AvatarImage,
@@ -34,7 +39,6 @@ import {
   StatusBadge,
   SubjectPill,
 } from "@/components/ui";
-import { getIllustrationAsset } from "@/lib/assets";
 import { getPublicHomeData } from "@/lib/supabase";
 import { formatCampDateRange, formatCampDateRangeLong } from "@/lib/time";
 
@@ -118,13 +122,9 @@ export default async function AboutPage() {
     settings.campStartDate,
     settings.campEndDate
   );
-  const explorerIllustration = getIllustrationAsset("login-explorer");
 
   return (
-    <div className="relative flex min-h-screen flex-col">
-      <Starfield />
-      <Navbar />
-
+    <>
       <main className="relative z-10 flex-1">
         {/* Mission Hero (DESIGN.md §9.2) */}
         <Section spacing="hero" aurora>
@@ -568,6 +568,35 @@ export default async function AboutPage() {
         contactEmail={settings.contactEmail}
         copyright={`© ${settings.campYear} ${settings.campName}. All rights reserved.`}
       />
+    </>
+  );
+}
+
+function AboutFallback() {
+  return (
+    <>
+      <main className="relative z-10 flex-1">
+        <Section spacing="hero" aurora>
+          <div className="space-y-6">
+            <div className="h-7 w-44 animate-pulse rounded-full bg-space-800/80" />
+            <div className="h-16 w-full max-w-2xl animate-pulse rounded-2xl bg-space-800/70" />
+            <div className="h-24 w-full max-w-xl animate-pulse rounded-2xl bg-space-800/50" />
+          </div>
+        </Section>
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+export default function AboutPage() {
+  return (
+    <div className="relative flex min-h-screen flex-col">
+      <Starfield />
+      <Navbar />
+      <Suspense fallback={<AboutFallback />}>
+        <AboutContent />
+      </Suspense>
     </div>
   );
 }

@@ -1,5 +1,7 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { AlertTriangle, ArrowLeft } from "lucide-react";
 import {
   AuroraGlow,
@@ -8,20 +10,27 @@ import {
   PageHeader,
   Starfield,
 } from "@/components/layout";
-import { Button, StatusBadge } from "@/components/ui";
+import { AtomSpinner, Button, StatusBadge } from "@/components/ui";
+import { getCurrentUserContext } from "@/lib/auth/session";
 import { TokensShowcase } from "./tokens-showcase";
 import { StyleguideShowcase } from "./styleguide-showcase";
 import { AssetsShowcase } from "./assets-showcase";
 
-export const metadata: Metadata = {
-  title: "Design System Style Guide (Internal)",
-  description:
-    "Internal J2 design system and layout showcase for Ingenium Science Academy. Not indexed for search.",
-  robots: {
-    index: false,
-    follow: false,
-  },
-};
+export const metadata: Metadata =
+  process.env.NODE_ENV === "production"
+    ? {
+        title: "Not Found",
+        robots: { index: false, follow: false },
+      }
+    : {
+        title: "Design System Style Guide (Internal)",
+        description:
+          "Internal J2 design system and layout showcase for Ingenium Science Academy. Not indexed for search.",
+        robots: {
+          index: false,
+          follow: false,
+        },
+      };
 
 const QUICK_NAV = [
   { href: "#brand", label: "Brand" },
@@ -36,7 +45,33 @@ const QUICK_NAV = [
   { href: "#assets", label: "Assets & Badges" },
 ];
 
+async function StyleguideGate() {
+  const ctx = await getCurrentUserContext();
+  if (!ctx.configured || !ctx.user || ctx.role !== "staff") {
+    notFound();
+  }
+  return <StyleguideContent />;
+}
+
 export default function StyleguidePage() {
+  if (process.env.NODE_ENV === "production") {
+    notFound();
+  }
+
+  return (
+    <Suspense
+      fallback={
+        <div className="flex min-h-screen items-center justify-center bg-space-950">
+          <AtomSpinner size="lg" label="Checking staff access" />
+        </div>
+      }
+    >
+      <StyleguideGate />
+    </Suspense>
+  );
+}
+
+function StyleguideContent() {
   return (
     <div id="top" className="relative flex min-h-screen flex-col bg-space-950">
       <Starfield />

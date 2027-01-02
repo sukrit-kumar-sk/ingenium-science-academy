@@ -1,8 +1,20 @@
+import { Suspense } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { Compass, Rocket } from "lucide-react";
 import { AuroraGlow, Footer, Navbar, Starfield } from "@/components/layout";
 import { Button } from "@/components/ui";
+import { getPublicCampSettings } from "@/lib/supabase";
+
+async function NotFoundFooter() {
+  const settings = await getPublicCampSettings();
+  return (
+    <Footer
+      contactEmail={settings.contactEmail}
+      copyright={`© ${settings.campYear} ${settings.campName}. All rights reserved.`}
+    />
+  );
+}
 
 export default function NotFoundPage() {
   return (
@@ -19,7 +31,7 @@ export default function NotFoundPage() {
             alt="Young astronaut drifting playfully in deep space holding a glowing cyan compass near a small golden ringed planet"
             width={240}
             height={240}
-            priority
+            preload
             className="h-48 w-48 object-contain drop-shadow-[0_16px_36px_rgba(6,11,31,0.65)] sm:h-56 sm:w-56"
           />
 
@@ -57,7 +69,9 @@ export default function NotFoundPage() {
         </div>
       </main>
 
-      <Footer />
+      <Suspense fallback={<Footer />}>
+        <NotFoundFooter />
+      </Suspense>
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import {
   Footer,
@@ -24,7 +25,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function CurriculumPage() {
+async function CurriculumContent() {
   const { settings, divisions, teachers, subjects, sessions } =
     await getPublicCurriculumData();
 
@@ -39,10 +40,7 @@ export default async function CurriculumPage() {
   );
 
   return (
-    <div className="relative flex min-h-screen flex-col">
-      <Starfield />
-      <Navbar />
-
+    <>
       <main className="relative z-10 flex-1">
         <Section spacing="hero" aurora blueprint className="pb-8 md:pb-12">
           <div className="space-y-6">
@@ -54,7 +52,7 @@ export default async function CurriculumPage() {
               eyebrow={`10-Day Mission Map · ${campDatesShort}`}
               title="Discover the Science. Apply It to the World."
               highlight="Apply It"
-              subtitle="Every weekday explores a new branch of science—building core concepts in Week 1 and connecting them to real-world innovations in Week 2. Pick your division to preview live session times in US Eastern and your local time zone."
+              subtitle="Every weekday explores a new branch of science—building core concepts in Week 1 and connecting them to real-world innovations in Week 2. Pick your division to preview live session times in US Eastern Time (your local time appears alongside ET whenever you're outside Eastern Time)."
             />
 
             <RegistrationCtaBanner
@@ -82,6 +80,35 @@ export default async function CurriculumPage() {
         contactEmail={settings.contactEmail}
         copyright={`© ${settings.campYear} ${settings.campName}. All rights reserved.`}
       />
+    </>
+  );
+}
+
+function CurriculumFallback() {
+  return (
+    <>
+      <main className="relative z-10 flex-1">
+        <Section spacing="hero" aurora blueprint className="pb-16">
+          <div className="space-y-6">
+            <div className="h-7 w-48 animate-pulse rounded-full bg-space-800/80" />
+            <div className="h-14 w-full max-w-2xl animate-pulse rounded-2xl bg-space-800/70" />
+            <div className="h-20 w-full max-w-xl animate-pulse rounded-2xl bg-space-800/50" />
+          </div>
+        </Section>
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+export default function CurriculumPage() {
+  return (
+    <div className="relative flex min-h-screen flex-col">
+      <Starfield />
+      <Navbar />
+      <Suspense fallback={<CurriculumFallback />}>
+        <CurriculumContent />
+      </Suspense>
     </div>
   );
 }

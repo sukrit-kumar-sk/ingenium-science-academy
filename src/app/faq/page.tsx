@@ -1,3 +1,4 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
 import { formatInTimeZone } from "date-fns-tz";
 import {
@@ -44,10 +45,7 @@ export default async function FaqPage() {
   const registrationWindowLabel = `${regOpenLabel} – ${regCloseLabel}`;
 
   return (
-    <div className="relative flex min-h-screen flex-col">
-      <Starfield />
-      <Navbar />
-
+    <>
       <main className="relative z-10 flex-1">
         <Section spacing="hero" aurora className="pb-8 md:pb-12">
           <PageHeader
@@ -82,6 +80,37 @@ export default async function FaqPage() {
         contactEmail={settings.contactEmail}
         copyright={`© ${settings.campYear} ${settings.campName}. All rights reserved.`}
       />
+    </>
+  );
+}
+
+function FaqFallback() {
+  return (
+    <>
+      <main className="relative z-10 flex-1">
+        <Section spacing="hero" aurora className="pb-16">
+          <PageHeader
+            align="center"
+            eyebrow="Frequently Asked Questions"
+            title="Answers for Curious Families"
+            highlight="Families"
+            subtitle="Everything parents and students need to know about our free live virtual sessions, Google Classroom, kids' privacy, and daily schedules."
+          />
+        </Section>
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+export default function FaqPage() {
+  return (
+    <div className="relative flex min-h-screen flex-col">
+      <Starfield />
+      <Navbar />
+      <Suspense fallback={<FaqFallback />}>
+        <FaqContent />
+      </Suspense>
     </div>
   );
 }

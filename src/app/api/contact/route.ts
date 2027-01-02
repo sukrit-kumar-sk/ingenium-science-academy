@@ -7,6 +7,14 @@ const RATE_LIMIT_MAX_REQUESTS = 5;
 
 const requestLogByIp = new Map<string, number[]>();
 
+function sanitizeErrorMessage(message: string | undefined): string {
+  if (!message) return "";
+  return message
+    .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, "[email]")
+    .replace(/https?:\/\/\S+/g, "[url]")
+    .slice(0, 200);
+}
+
 function getClientKey(request: NextRequest): string {
   const forwarded = request.headers.get("x-forwarded-for");
   if (forwarded) {
@@ -149,6 +157,10 @@ export async function POST(request: NextRequest) {
     });
 
     if (error) {
+      console.error("[api/contact] insert failed", {
+        code: error.code ?? null,
+        message: sanitizeErrorMessage(error.message),
+      });
       return NextResponse.json(
         {
           ok: false,
@@ -167,7 +179,11 @@ export async function POST(request: NextRequest) {
       },
       { status: 201 }
     );
-  } catch {
+  } catch (err) {
+    console.error("[api/contact] unexpected error", {
+      name: err instanceof Error ? err.name : "unknown",
+      message: err instanceof Error ? sanitizeErrorMessage(err.message) : "",
+    });
     return NextResponse.json(
       {
         ok: false,

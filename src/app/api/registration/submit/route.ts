@@ -14,6 +14,32 @@ const SUBMIT_LIMIT = 5;
 const SUBMIT_WINDOW_MS = 15 * 60 * 1000; // 15 minutes
 const CONSENT_POLICY_VERSION = "2027-v1";
 
+function sanitizeErrorMessage(message: string | undefined): string {
+  if (!message) return "";
+  return message
+    .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, "[email]")
+    .replace(/https?:\/\/\S+/g, "[url]")
+    .slice(0, 200);
+}
+
+function logRegistrationError(
+  step: string,
+  error: {
+    code?: string | null;
+    status?: number | null;
+    name?: string | null;
+    message?: string;
+  }
+): void {
+  console.error("[api/registration/submit]", {
+    step,
+    code: error.code ?? null,
+    status: error.status ?? null,
+    name: error.name ?? null,
+    message: sanitizeErrorMessage(error.message),
+  });
+}
+
 export interface RegisteredChildResult {
   firstName: string;
   username: string;
@@ -139,6 +165,7 @@ export async function POST(request: NextRequest) {
     .in("username", usernames);
 
   if (usernameCheckError) {
+    logRegistrationError("username_precheck", usernameCheckError);
     return NextResponse.json(
       {
         ok: false,
@@ -183,6 +210,9 @@ export async function POST(request: NextRequest) {
     !divisionRows ||
     divisionRows.length !== uniqueDivisionIds.length
   ) {
+    if (divisionError) {
+      logRegistrationError("division_check", divisionError);
+    }
     return NextResponse.json(
       {
         ok: false,
@@ -231,6 +261,9 @@ export async function POST(request: NextRequest) {
       });
 
     if (parentCreateError || !createdParent.user) {
+      if (parentCreateError) {
+        logRegistrationError("parent_create_user", parentCreateError);
+      }
       return NextResponse.json(
         {
           ok: false,
@@ -296,6 +329,9 @@ export async function POST(request: NextRequest) {
         });
 
       if (childAuthError || !createdChildAuth.user) {
+        if (childAuthError) {
+          logRegistrationError("student_create_user", childAuthError);
+        }
         await rollbackPartial();
         return NextResponse.json(
           {
@@ -323,6 +359,7 @@ export async function POST(request: NextRequest) {
         );
 
       if (studentProfileError) {
+        logRegistrationError("student_profile_upsert", studentProfileError);
         await rollbackPartial();
         return NextResponse.json(
           {
@@ -363,6 +400,9 @@ export async function POST(request: NextRequest) {
         .single();
 
       if (studentInsertError || !studentRow) {
+        if (studentInsertError) {
+          logRegistrationError("student_insert", studentInsertError);
+        }
         await rollbackPartial();
         return NextResponse.json(
           {
@@ -385,6 +425,7 @@ export async function POST(request: NextRequest) {
         });
 
       if (emergencyError) {
+        logRegistrationError("emergency_contact_insert", emergencyError);
         await rollbackPartial();
         return NextResponse.json(
           {
@@ -424,6 +465,7 @@ export async function POST(request: NextRequest) {
       ]);
 
       if (consentsError) {
+        logRegistrationError("consents_insert", consentsError);
         await rollbackPartial();
         return NextResponse.json(
           {
@@ -442,7 +484,11 @@ export async function POST(request: NextRequest) {
         status,
       });
     }
-  } catch {
+  } catch (err) {
+    logRegistrationError("unexpected", {
+      name: err instanceof Error ? err.name : "unknown",
+      message: err instanceof Error ? err.message : "",
+    });
     await rollbackPartial();
     return NextResponse.json(
       {

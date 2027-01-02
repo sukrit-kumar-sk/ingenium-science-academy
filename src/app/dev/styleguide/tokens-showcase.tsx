@@ -421,7 +421,7 @@ export function TokensShowcase() {
               </div>
 
               <div className="rounded-2xl border border-white/10 bg-space-900/70 p-5">
-                <div className="glass-border mb-3 flex h-16 items-center justify-center rounded-xl bg-space-800/80 font-heading text-sm font-semibold text-ink-50">
+                <div className="glass-border relative mb-3 flex h-16 items-center justify-center rounded-xl bg-space-800/80 font-heading text-sm font-semibold text-ink-50">
                   glass-border (1px gradient)
                 </div>
                 <p className="text-xs text-ink-300">

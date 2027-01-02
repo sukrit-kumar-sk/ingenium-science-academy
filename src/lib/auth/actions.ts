@@ -22,7 +22,11 @@ import {
   getSiteOrigin,
   sanitizeNextPath,
 } from "./constants";
-import { checkPasswordResetRateLimit, extractClientIp } from "./rate-limit";
+import {
+  checkPasswordResetRateLimit,
+  checkSlidingWindowRateLimit,
+  extractClientIp,
+} from "./rate-limit";
 import { getCurrentUserContext } from "./session";
 
 export type AuthActionResult<T = undefined> =
@@ -40,6 +44,18 @@ export type AuthActionResult<T = undefined> =
 
 const SETUP_REQUIRED_MESSAGE =
   "Account sign-in isn't connected in this preview yet. Once Supabase environment variables are configured, you'll be able to sign in right here.";
+
+const PARENT_LOGIN_MAX_ATTEMPTS = 5;
+const PARENT_LOGIN_IP_MAX_ATTEMPTS = 20;
+const PARENT_LOGIN_WINDOW_MS = 15 * 60 * 1000;
+
+function sanitizeAuthErrorMessage(message: string | undefined): string {
+  if (!message) return "";
+  return message
+    .replace(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g, "[email]")
+    .replace(/https?:\/\/\S+/g, "[url]")
+    .slice(0, 200);
+}
 
 function isAllowedNextForRole(
   path: string,
@@ -75,12 +91,40 @@ export async function parentSignInAction(
     };
   }
 
+  const { email, password, next } = parsed.data;
+  const requestHeaders = await headers();
+  const clientIp = extractClientIp(requestHeaders);
+  const emailHash = createHash("sha256")
+    .update(email.trim().toLowerCase())
+    .digest("hex")
+    .slice(0, 24);
+
+  const accountLimit = checkSlidingWindowRateLimit(
+    "parent-login",
+    `${clientIp}:${emailHash}`,
+    PARENT_LOGIN_MAX_ATTEMPTS,
+    PARENT_LOGIN_WINDOW_MS
+  );
+  const ipLimit = checkSlidingWindowRateLimit(
+    "parent-login-ip",
+    clientIp,
+    PARENT_LOGIN_IP_MAX_ATTEMPTS,
+    PARENT_LOGIN_WINDOW_MS
+  );
+
+  if (!accountLimit.allowed || !ipLimit.allowed) {
+    return {
+      ok: false,
+      error:
+        "Too many sign-in attempts right now. Please wait a few minutes and try again.",
+    };
+  }
+
   const supabase = await createServerSupabaseClient();
   if (!supabase) {
     return { ok: false, error: SETUP_REQUIRED_MESSAGE };
   }
 
-  const { email, password, next } = parsed.data;
   const { data, error } = await supabase.auth.signInWithPassword({
     email,
     password,
@@ -166,6 +210,12 @@ export async function parentSignUpAction(
   });
 
   if (error) {
+    console.error("[auth/parentSignUpAction] signUp failed", {
+      code: error.code ?? null,
+      status: error.status ?? null,
+      name: error.name ?? null,
+      message: sanitizeAuthErrorMessage(error.message),
+    });
     return {
       ok: false,
       error:

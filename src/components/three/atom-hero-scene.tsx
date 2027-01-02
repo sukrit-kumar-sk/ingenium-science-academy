@@ -37,6 +37,7 @@ function AtomModel({ isMobile, onHoverChange }: AtomModelProps) {
   const hoveredRef = useRef(false);
   const speedMultiplierRef = useRef(1);
   const phaseRef = useRef(0);
+  const elapsedRef = useRef(0);
   const burstParticlesRef = useRef<BurstParticle[]>([]);
 
   const burstCount = isMobile ? 20 : 36;
@@ -87,6 +88,8 @@ function AtomModel({ isMobile, onHoverChange }: AtomModelProps) {
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05);
+    elapsedRef.current += dt;
+    const elapsed = elapsedRef.current;
     const targetSpeed = hoveredRef.current ? 2.25 : 1;
     speedMultiplierRef.current = THREE.MathUtils.lerp(
       speedMultiplierRef.current,
@@ -100,7 +103,7 @@ function AtomModel({ isMobile, onHoverChange }: AtomModelProps) {
       const targetRotX = -state.pointer.y * (isMobile ? 0.12 : 0.34);
       const targetRotY =
         state.pointer.x * (isMobile ? 0.15 : 0.42) +
-        Math.sin(state.clock.elapsedTime * 0.35) * 0.18;
+        Math.sin(elapsed * 0.35) * 0.18;
       rootRef.current.rotation.x = THREE.MathUtils.lerp(
         rootRef.current.rotation.x,
         targetRotX,
@@ -111,12 +114,11 @@ function AtomModel({ isMobile, onHoverChange }: AtomModelProps) {
         targetRotY,
         dt * 3.8
       );
-      rootRef.current.position.y =
-        Math.sin(state.clock.elapsedTime * 1.1) * 0.1;
+      rootRef.current.position.y = Math.sin(elapsed * 1.1) * 0.1;
     }
 
     // Subtle breathing glow on bulb filament core
-    const pulse = 1 + Math.sin(state.clock.elapsedTime * 2.4) * 0.07;
+    const pulse = 1 + Math.sin(elapsed * 2.4) * 0.07;
     if (bulbGlowRef.current) {
       const hoverBoost = hoveredRef.current ? 1.12 : 1;
       bulbGlowRef.current.scale.setScalar(pulse * hoverBoost);

@@ -422,14 +422,11 @@
 }
 
 @layer utilities {
-  .glass-border {
-    position: relative;
-  }
-
   .glass-border::before {
     content: "";
     position: absolute;
     inset: 0;
+    box-sizing: border-box;
     border-radius: inherit;
     padding: 1px;
     background: linear-gradient(

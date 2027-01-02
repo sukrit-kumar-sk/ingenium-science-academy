@@ -27,7 +27,7 @@ function StaticAtomFallback({ className }: { className?: string }) {
         alt={HERO_FALLBACK.alt}
         width={480}
         height={480}
-        priority
+        preload
         className="relative z-10 h-[86%] w-[86%] max-w-[440px] object-contain drop-shadow-[0_18px_42px_rgba(6,11,31,0.7)]"
       />
     </div>

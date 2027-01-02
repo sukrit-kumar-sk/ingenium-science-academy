@@ -75,6 +75,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
+      data-scroll-behavior="smooth"
       className={`${spaceGrotesk.variable} ${inter.variable} dark h-full`}
     >
       <body className="flex min-h-full flex-col bg-space-950 font-sans text-ink-50 antialiased selection:bg-cyan-400/25 selection:text-ink-50">

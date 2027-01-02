@@ -18,6 +18,7 @@ import {
   Pencil,
   Plus,
   Rocket,
+  RotateCcw,
   ShieldCheck,
   Sparkles,
   Trash2,
@@ -48,6 +49,7 @@ import {
   doesGradeMatchDivision,
   formatGradeLabel,
   GRADE_OPTIONS,
+  parseRecommendedGradeRange,
 } from "@/lib/registration";
 import type {
   PublicCampSettings,
@@ -89,6 +91,7 @@ interface ChildDraftState {
   password: string;
   confirmPassword: string;
   divisionId: number;
+  divisionManuallySelected: boolean;
 }
 
 interface WizardState {
@@ -116,6 +119,7 @@ interface WizardState {
  */
 interface SanitizedStorageDraft {
   step: number;
+  highestStep: number;
   parent: {
     fullName: string;
     email: string;
@@ -131,6 +135,7 @@ interface SanitizedStorageDraft {
     googleEmail: string;
     username: string;
     divisionId: number;
+    divisionManuallySelected?: boolean;
   }>;
   emergencyContact: {
     name: string;
@@ -147,8 +152,10 @@ type UsernameCheckStatus =
   | { state: "idle" }
   | { state: "checking" }
   | { state: "available"; message: string }
+  | { state: "preview"; message: string }
   | { state: "taken"; message: string }
-  | { state: "invalid"; message: string };
+  | { state: "invalid"; message: string }
+  | { state: "error"; message: string };
 
 interface SubmitApiResponse {
   ok: boolean;
@@ -164,11 +171,32 @@ interface SubmitApiResponse {
   }>;
 }
 
-function createEmptyChild(defaultDivisionId: number): ChildDraftState {
+function findRecommendedDivisionId(
+  grade: number,
+  divisions: readonly PublicDivisionWithSampleSession[]
+): number {
+  for (const division of divisions) {
+    const range = parseRecommendedGradeRange(division.recommended_grades);
+    if (range && grade >= range.min && grade <= range.max) {
+      return division.id;
+    }
+  }
+  return divisions[0]?.id ?? 1;
+}
+
+function clampWizardStep(value: unknown, fallback = 1): number {
+  if (typeof value !== "number" || !Number.isFinite(value)) return fallback;
+  return Math.max(1, Math.min(6, Math.trunc(value)));
+}
+
+function createEmptyChild(
+  divisions: readonly PublicDivisionWithSampleSession[],
+  defaultGrade = 3
+): ChildDraftState {
   return {
     firstName: "",
     lastName: "",
-    grade: 3,
+    grade: defaultGrade,
     birthDate: "",
     school: "",
     interests: "",
@@ -176,11 +204,14 @@ function createEmptyChild(defaultDivisionId: number): ChildDraftState {
     username: "",
     password: "",
     confirmPassword: "",
-    divisionId: defaultDivisionId,
+    divisionId: findRecommendedDivisionId(defaultGrade, divisions),
+    divisionManuallySelected: false,
   };
 }
 
-function createInitialState(defaultDivisionId: number): WizardState {
+function createInitialState(
+  divisions: readonly PublicDivisionWithSampleSession[]
+): WizardState {
   return {
     parent: {
       fullName: "",
@@ -189,7 +220,7 @@ function createInitialState(defaultDivisionId: number): WizardState {
       password: "",
       confirmPassword: "",
     },
-    children: [createEmptyChild(defaultDivisionId)],
+    children: [createEmptyChild(divisions)],
     emergencyContact: {
       name: "",
       phone: "",
@@ -204,10 +235,12 @@ function createInitialState(defaultDivisionId: number): WizardState {
 
 function buildSanitizedDraft(
   step: number,
+  highestStep: number,
   state: WizardState
 ): SanitizedStorageDraft {
   return {
     step,
+    highestStep,
     parent: {
       fullName: state.parent.fullName,
       email: state.parent.email,
@@ -223,6 +256,7 @@ function buildSanitizedDraft(
       googleEmail: child.googleEmail,
       username: child.username,
       divisionId: child.divisionId,
+      divisionManuallySelected: child.divisionManuallySelected,
     })),
     emergencyContact: {
       name: state.emergencyContact.name,
@@ -270,7 +304,6 @@ export function RegistrationWizard({
   const searchParams = useSearchParams();
   const isPreviewQuery = searchParams.get("preview") === "1";
 
-  const defaultDivisionId = divisions[0]?.id ?? 1;
   const divisionMap = useMemo(
     () => new Map(divisions.map((div) => [div.id, div])),
     [divisions]
@@ -289,7 +322,7 @@ export function RegistrationWizard({
   const [step, setStep] = useState<number>(1);
   const [highestStep, setHighestStep] = useState<number>(1);
   const [state, setState] = useState<WizardState>(() =>
-    createInitialState(defaultDivisionId)
+    createInitialState(divisions)
   );
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formBannerError, setFormBannerError] = useState<string | null>(null);
@@ -304,6 +337,7 @@ export function RegistrationWizard({
 
   const draftLoadedRef = useRef(false);
   const usernameTimersRef = useRef<Record<number, number>>({});
+  const usernameReqIdRef = useRef<Record<number, number>>({});
 
   useEffect(() => {
     const syncWindow = () => {
@@ -315,7 +349,7 @@ export function RegistrationWizard({
     syncWindow();
   }, [settings, totalSeatsLeft]);
 
-  // Restore non-sensitive draft from localStorage once after client hydration
+  // Restore non-sensitive draft + active wizard step from localStorage once after client hydration
   useEffect(() => {
     const frameId = window.requestAnimationFrame(() => {
       try {
@@ -323,6 +357,14 @@ export function RegistrationWizard({
         if (raw) {
           const parsed = JSON.parse(raw) as Partial<SanitizedStorageDraft>;
           if (parsed && typeof parsed === "object") {
+            const restoredStep = clampWizardStep(parsed.step, 1);
+            const restoredHighest = Math.max(
+              restoredStep,
+              clampWizardStep(parsed.highestStep, restoredStep)
+            );
+            setStep(restoredStep);
+            setHighestStep(restoredHighest);
+
             setState((prev) => ({
               parent: {
                 fullName:
@@ -342,33 +384,47 @@ export function RegistrationWizard({
               },
               children:
                 Array.isArray(parsed.children) && parsed.children.length > 0
-                  ? parsed.children.slice(0, MAX_CHILDREN).map((c) => ({
-                      firstName:
-                        typeof c.firstName === "string" ? c.firstName : "",
-                      lastName:
-                        typeof c.lastName === "string" ? c.lastName : "",
-                      grade:
+                  ? parsed.children.slice(0, MAX_CHILDREN).map((c) => {
+                      const restoredGrade =
                         typeof c.grade === "number" &&
                         c.grade >= 0 &&
                         c.grade <= 8
                           ? c.grade
-                          : 3,
-                      birthDate:
-                        typeof c.birthDate === "string" ? c.birthDate : "",
-                      school: typeof c.school === "string" ? c.school : "",
-                      interests:
-                        typeof c.interests === "string" ? c.interests : "",
-                      googleEmail:
-                        typeof c.googleEmail === "string" ? c.googleEmail : "",
-                      username:
-                        typeof c.username === "string" ? c.username : "",
-                      password: "",
-                      confirmPassword: "",
-                      divisionId:
-                        typeof c.divisionId === "number" && c.divisionId > 0
-                          ? c.divisionId
-                          : defaultDivisionId,
-                    }))
+                          : 3;
+                      const manual = c.divisionManuallySelected === true;
+                      const recommendedId = findRecommendedDivisionId(
+                        restoredGrade,
+                        divisions
+                      );
+                      const hasValidSavedDivision =
+                        typeof c.divisionId === "number" &&
+                        divisions.some((d) => d.id === c.divisionId);
+                      return {
+                        firstName:
+                          typeof c.firstName === "string" ? c.firstName : "",
+                        lastName:
+                          typeof c.lastName === "string" ? c.lastName : "",
+                        grade: restoredGrade,
+                        birthDate:
+                          typeof c.birthDate === "string" ? c.birthDate : "",
+                        school: typeof c.school === "string" ? c.school : "",
+                        interests:
+                          typeof c.interests === "string" ? c.interests : "",
+                        googleEmail:
+                          typeof c.googleEmail === "string"
+                            ? c.googleEmail
+                            : "",
+                        username:
+                          typeof c.username === "string" ? c.username : "",
+                        password: "",
+                        confirmPassword: "",
+                        divisionId:
+                          manual && hasValidSavedDivision
+                            ? c.divisionId
+                            : recommendedId,
+                        divisionManuallySelected: manual,
+                      };
+                    })
                   : prev.children,
               emergencyContact: {
                 name:
@@ -398,18 +454,18 @@ export function RegistrationWizard({
     });
 
     return () => window.cancelAnimationFrame(frameId);
-  }, [defaultDivisionId]);
+  }, [divisions]);
 
-  // Autosave sanitized draft (strictly excluding passwords)
+  // Autosave sanitized draft (step + highestStep + non-password fields ONLY)
   useEffect(() => {
     if (!draftLoadedRef.current || submitted) return;
     try {
-      const safeDraft = buildSanitizedDraft(step, state);
+      const safeDraft = buildSanitizedDraft(step, highestStep, state);
       window.localStorage.setItem(DRAFT_STORAGE_KEY, JSON.stringify(safeDraft));
     } catch {
       // Ignore storage quota / private mode failures
     }
-  }, [step, state, submitted]);
+  }, [step, highestStep, state, submitted]);
 
   // Cleanup debounce timers on unmount
   useEffect(() => {
@@ -428,10 +484,7 @@ export function RegistrationWizard({
     });
   };
 
-  const scheduleUsernameCheck = (childIndex: number, rawUsername: string) => {
-    const existingTimer = usernameTimersRef.current[childIndex];
-    if (existingTimer) window.clearTimeout(existingTimer);
-
+  const runUsernameCheck = async (childIndex: number, rawUsername: string) => {
     const trimmed = rawUsername.trim().toLowerCase();
     if (!trimmed) {
       setUsernameChecks((prev) => ({
@@ -454,58 +507,165 @@ export function RegistrationWizard({
       return;
     }
 
+    const reqId = (usernameReqIdRef.current[childIndex] ?? 0) + 1;
+    usernameReqIdRef.current[childIndex] = reqId;
+
     setUsernameChecks((prev) => ({
       ...prev,
       [childIndex]: { state: "checking" },
     }));
 
-    usernameTimersRef.current[childIndex] = window.setTimeout(async () => {
-      try {
-        const res = await fetch(
-          `/api/registration/check-username?username=${encodeURIComponent(formatCheck.data)}`
-        );
-        const data = (await res.json()) as {
-          available?: boolean;
-          valid?: boolean;
-          error?: string;
-        };
+    try {
+      const res = await fetch(
+        `/api/registration/check-username?username=${encodeURIComponent(formatCheck.data)}`
+      );
 
-        if (!res.ok) {
+      // Ignore stale responses if the user continued typing
+      if (usernameReqIdRef.current[childIndex] !== reqId) return;
+
+      let data: {
+        available?: boolean;
+        valid?: boolean;
+        mode?: string;
+        error?: string;
+      } = {};
+      try {
+        data = (await res.json()) as typeof data;
+      } catch {
+        data = {};
+      }
+
+      if (!res.ok) {
+        if (isPreviewQuery && res.status >= 500) {
           setUsernameChecks((prev) => ({
             ...prev,
             [childIndex]: {
-              state: "invalid",
-              message: data.error ?? "Couldn't check username right now.",
+              state: "preview",
+              message:
+                "Preview mode: live username lookup is unavailable right now — you can keep previewing the wizard.",
             },
           }));
           return;
         }
 
-        if (data.available) {
-          setUsernameChecks((prev) => ({
-            ...prev,
-            [childIndex]: {
-              state: "available",
-              message: "Username is available!",
-            },
-          }));
-        } else {
-          setUsernameChecks((prev) => ({
-            ...prev,
-            [childIndex]: {
-              state: "taken",
-              message: "That username is already taken — try adding numbers!",
-            },
-          }));
-        }
-      } catch {
         setUsernameChecks((prev) => ({
           ...prev,
-          [childIndex]: { state: "idle" },
+          [childIndex]: {
+            state: "error",
+            message:
+              data.error ??
+              "We couldn't check username availability right now. Please retry before continuing.",
+          },
+        }));
+        return;
+      }
+
+      if (data.available) {
+        clearFieldError(`children.${childIndex}.username`);
+        setUsernameChecks((prev) => ({
+          ...prev,
+          [childIndex]:
+            data.mode === "preview"
+              ? {
+                  state: "preview",
+                  message: "Username format looks good (preview mode).",
+                }
+              : {
+                  state: "available",
+                  message: "Username is available!",
+                },
+        }));
+      } else {
+        setUsernameChecks((prev) => ({
+          ...prev,
+          [childIndex]: {
+            state: "taken",
+            message: "That username is already taken — try adding numbers!",
+          },
         }));
       }
+    } catch {
+      if (usernameReqIdRef.current[childIndex] !== reqId) return;
+
+      if (isPreviewQuery) {
+        setUsernameChecks((prev) => ({
+          ...prev,
+          [childIndex]: {
+            state: "preview",
+            message:
+              "Preview mode: live username lookup couldn't be reached — you can keep previewing the wizard.",
+          },
+        }));
+        return;
+      }
+
+      setUsernameChecks((prev) => ({
+        ...prev,
+        [childIndex]: {
+          state: "error",
+          message:
+            "Network error while checking username availability. Please check your connection and retry.",
+        },
+      }));
+    }
+  };
+
+  const scheduleUsernameCheck = (childIndex: number, rawUsername: string) => {
+    const existingTimer = usernameTimersRef.current[childIndex];
+    if (existingTimer) window.clearTimeout(existingTimer);
+
+    const trimmed = rawUsername.trim().toLowerCase();
+    if (!trimmed) {
+      usernameReqIdRef.current[childIndex] =
+        (usernameReqIdRef.current[childIndex] ?? 0) + 1;
+      setUsernameChecks((prev) => ({
+        ...prev,
+        [childIndex]: { state: "idle" },
+      }));
+      return;
+    }
+
+    const formatCheck = studentUsernameSchema.safeParse(trimmed);
+    if (!formatCheck.success) {
+      usernameReqIdRef.current[childIndex] =
+        (usernameReqIdRef.current[childIndex] ?? 0) + 1;
+      setUsernameChecks((prev) => ({
+        ...prev,
+        [childIndex]: {
+          state: "invalid",
+          message:
+            formatCheck.error.issues[0]?.message ?? "Invalid username format.",
+        },
+      }));
+      return;
+    }
+
+    setUsernameChecks((prev) => ({
+      ...prev,
+      [childIndex]: { state: "checking" },
+    }));
+
+    usernameTimersRef.current[childIndex] = window.setTimeout(() => {
+      void runUsernameCheck(childIndex, trimmed);
     }, 350);
   };
+
+  // Auto-run availability check for saved usernames restored onto Step 2
+  useEffect(() => {
+    if (step !== 2) return;
+    state.children.forEach((child, idx) => {
+      const trimmed = child.username.trim().toLowerCase();
+      if (!trimmed) return;
+      const status = usernameChecks[idx]?.state ?? "idle";
+      if (
+        status === "idle" &&
+        studentUsernameSchema.safeParse(trimmed).success
+      ) {
+        void runUsernameCheck(idx, trimmed);
+      }
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, state.children.length]);
 
   const updateChild = <K extends keyof ChildDraftState>(
     index: number,
@@ -514,23 +674,52 @@ export function RegistrationWizard({
   ) => {
     setState((prev) => ({
       ...prev,
-      children: prev.children.map((child, i) =>
-        i === index ? { ...child, [field]: value } : child
-      ),
+      children: prev.children.map((child, i) => {
+        if (i !== index) return child;
+        if (field === "grade" && typeof value === "number") {
+          const nextDivisionId = child.divisionManuallySelected
+            ? child.divisionId
+            : findRecommendedDivisionId(value, divisions);
+          return {
+            ...child,
+            grade: value,
+            divisionId: nextDivisionId,
+          };
+        }
+        return { ...child, [field]: value };
+      }),
     }));
     clearFieldError(`children.${index}.${String(field)}`);
+  };
+
+  const selectChildDivision = (index: number, divisionId: number) => {
+    setState((prev) => ({
+      ...prev,
+      children: prev.children.map((child, i) => {
+        if (i !== index) return child;
+        const recommendedId = findRecommendedDivisionId(child.grade, divisions);
+        return {
+          ...child,
+          divisionId,
+          divisionManuallySelected: divisionId !== recommendedId,
+        };
+      }),
+    }));
+    clearFieldError(`children.${index}.divisionId`);
   };
 
   const addChild = () => {
     if (state.children.length >= MAX_CHILDREN) return;
     setState((prev) => ({
       ...prev,
-      children: [...prev.children, createEmptyChild(defaultDivisionId)],
+      children: [...prev.children, createEmptyChild(divisions)],
     }));
   };
 
   const removeChild = (index: number) => {
     if (state.children.length <= 1) return;
+    const timer = usernameTimersRef.current[index];
+    if (timer) window.clearTimeout(timer);
     setState((prev) => ({
       ...prev,
       children: prev.children.filter((_, i) => i !== index),
@@ -545,6 +734,42 @@ export function RegistrationWizard({
       return next;
     });
   };
+
+  const handleClearDraft = () => {
+    Object.values(usernameTimersRef.current).forEach((timerId) =>
+      window.clearTimeout(timerId)
+    );
+    usernameTimersRef.current = {};
+    usernameReqIdRef.current = {};
+    try {
+      window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+    } catch {
+      // Ignore storage removal errors
+    }
+    setState(createInitialState(divisions));
+    setErrors({});
+    setFormBannerError(null);
+    setUsernameChecks({});
+    setStep(1);
+    setHighestStep(1);
+    toast.success("Saved draft cleared — starting fresh.");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  const isStep2BlockedByUsername = useMemo(() => {
+    if (step !== 2) return false;
+    return state.children.some((child, idx) => {
+      const trimmed = child.username.trim().toLowerCase();
+      if (!trimmed) return false;
+      const status = usernameChecks[idx]?.state ?? "idle";
+      return (
+        status === "checking" ||
+        status === "taken" ||
+        status === "invalid" ||
+        status === "error"
+      );
+    });
+  }, [step, state.children, usernameChecks]);
 
   const validateCurrentStep = (targetStep: number): boolean => {
     setFormBannerError(null);
@@ -580,9 +805,23 @@ export function RegistrationWizard({
             seenUsernames.add(normalized);
           }
         }
-        if (usernameChecks[idx]?.state === "taken") {
+        const checkState = usernameChecks[idx]?.state ?? "idle";
+        if (checkState === "taken") {
           nextErrors[`children.${idx}.username`] =
             "That username is already taken — please pick another one.";
+        } else if (checkState === "checking") {
+          nextErrors[`children.${idx}.username`] =
+            "Please wait a moment while we check username availability.";
+        } else if (checkState === "error") {
+          nextErrors[`children.${idx}.username`] =
+            usernameChecks[idx]?.state === "error"
+              ? usernameChecks[idx].message
+              : "Couldn't verify username availability. Please retry the check.";
+        } else if (checkState === "invalid" && normalized) {
+          nextErrors[`children.${idx}.username`] =
+            usernameChecks[idx]?.state === "invalid"
+              ? usernameChecks[idx].message
+              : "Please enter a valid username.";
         }
       });
     } else if (targetStep === 3) {
@@ -684,6 +923,31 @@ export function RegistrationWizard({
       const data = (await res.json()) as SubmitApiResponse;
 
       if (!res.ok || !data.ok) {
+        if (isPreviewQuery && res.status >= 500) {
+          try {
+            window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+          } catch {
+            // Ignore storage cleanup error
+          }
+          const previewResults: SubmittedChildResult[] = state.children.map(
+            (child) => {
+              const div = divisionMap.get(child.divisionId);
+              return {
+                firstName: child.firstName,
+                divisionName: div?.name,
+                status: (div?.seats_left ?? 1) > 0 ? "pending" : "waitlist",
+              };
+            }
+          );
+          toast.success("Preview completed!");
+          setSubmitted({
+            results: previewResults,
+            mode: "preview",
+          });
+          window.scrollTo({ top: 0, behavior: "smooth" });
+          return;
+        }
+
         if (data.fieldErrors) {
           setErrors(data.fieldErrors);
         }
@@ -1243,7 +1507,8 @@ export function RegistrationWizard({
                             value={child.username}
                             error={
                               Boolean(errors[`children.${idx}.username`]) ||
-                              check.state === "taken"
+                              check.state === "taken" ||
+                              check.state === "error"
                             }
                             onChange={(e) => {
                               const val = e.target.value;
@@ -1251,45 +1516,94 @@ export function RegistrationWizard({
                               scheduleUsernameCheck(idx, val);
                             }}
                           />
-                          {!errors[`children.${idx}.username`] &&
-                            check.state !== "idle" && (
-                              <div className="mt-1.5 flex items-center gap-1.5 text-xs font-medium">
-                                {check.state === "checking" && (
-                                  <>
-                                    <Loader2
-                                      className="size-3.5 animate-spin text-cyan-400"
-                                      aria-hidden="true"
-                                    />
-                                    <span className="text-ink-300">
-                                      Checking availability…
-                                    </span>
-                                  </>
-                                )}
-                                {check.state === "available" && (
-                                  <>
+                          {check.state !== "idle" && (
+                            <div className="mt-1.5 flex flex-wrap items-center gap-2 text-xs font-medium">
+                              {check.state === "checking" && (
+                                <span className="inline-flex items-center gap-1.5 text-ink-300">
+                                  <Loader2
+                                    className="size-3.5 animate-spin text-cyan-400"
+                                    aria-hidden="true"
+                                  />
+                                  <span>Checking availability…</span>
+                                </span>
+                              )}
+                              {check.state === "available" &&
+                                !errors[`children.${idx}.username`] && (
+                                  <span className="inline-flex items-center gap-1.5 text-success">
                                     <CheckCircle2
-                                      className="size-3.5 text-success"
+                                      className="size-3.5"
                                       aria-hidden="true"
                                     />
-                                    <span className="text-success">
-                                      {check.message}
-                                    </span>
-                                  </>
+                                    <span>{check.message}</span>
+                                  </span>
                                 )}
-                                {(check.state === "taken" ||
-                                  check.state === "invalid") && (
+                              {check.state === "preview" &&
+                                !errors[`children.${idx}.username`] && (
                                   <>
-                                    <AlertCircle
-                                      className="size-3.5 text-danger"
-                                      aria-hidden="true"
-                                    />
-                                    <span className="text-danger">
-                                      {check.message}
+                                    <span className="inline-flex items-center gap-1.5 text-cyan-400">
+                                      <Info
+                                        className="size-3.5 shrink-0"
+                                        aria-hidden="true"
+                                      />
+                                      <span>{check.message}</span>
                                     </span>
+                                    <button
+                                      type="button"
+                                      onClick={() =>
+                                        void runUsernameCheck(
+                                          idx,
+                                          child.username
+                                        )
+                                      }
+                                      className="inline-flex items-center gap-1 font-semibold text-gold-400 underline-offset-2 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
+                                    >
+                                      <RotateCcw
+                                        className="size-3"
+                                        aria-hidden="true"
+                                      />
+                                      <span>Retry check</span>
+                                    </button>
                                   </>
                                 )}
-                              </div>
-                            )}
+                              {(check.state === "taken" ||
+                                check.state === "invalid") &&
+                                !errors[`children.${idx}.username`] && (
+                                  <span className="inline-flex items-center gap-1.5 text-danger">
+                                    <AlertCircle
+                                      className="size-3.5 shrink-0"
+                                      aria-hidden="true"
+                                    />
+                                    <span>{check.message}</span>
+                                  </span>
+                                )}
+                              {check.state === "error" && (
+                                <>
+                                  {!errors[`children.${idx}.username`] && (
+                                    <span className="inline-flex items-center gap-1.5 text-danger">
+                                      <AlertCircle
+                                        className="size-3.5 shrink-0"
+                                        aria-hidden="true"
+                                      />
+                                      <span>{check.message}</span>
+                                    </span>
+                                  )}
+                                  <button
+                                    type="button"
+                                    onClick={() =>
+                                      void runUsernameCheck(idx, child.username)
+                                    }
+                                    className="inline-flex items-center gap-1 rounded-lg border border-cyan-400/40 bg-cyan-400/10 px-2.5 py-1 text-xs font-semibold text-cyan-400 transition-colors hover:bg-cyan-400/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
+                                  >
+                                    <RotateCcw
+                                      className="size-3"
+                                      aria-hidden="true"
+                                    />
+                                    <span>Retry check</span>
+                                  </button>
+                                </>
+                              )}
+                            </div>
+                          )}
                         </Field>
 
                         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -1378,12 +1692,20 @@ export function RegistrationWizard({
 
               {state.children.map((child, idx) => {
                 const selectedDiv = divisionMap.get(child.divisionId);
+                const recommendedDivId = findRecommendedDivisionId(
+                  child.grade,
+                  divisions
+                );
                 const gradeCheck = selectedDiv
                   ? doesGradeMatchDivision(
                       child.grade,
                       selectedDiv.recommended_grades
                     )
                   : { matches: true, warning: null };
+                const showMismatchWarning =
+                  child.divisionManuallySelected &&
+                  !gradeCheck.matches &&
+                  Boolean(gradeCheck.warning);
 
                 return (
                   <div
@@ -1406,6 +1728,12 @@ export function RegistrationWizard({
                     >
                       {divisions.map((div, dIdx) => {
                         const isSelected = child.divisionId === div.id;
+                        const isRecommended =
+                          div.id === recommendedDivId &&
+                          doesGradeMatchDivision(
+                            child.grade,
+                            div.recommended_grades
+                          ).matches;
                         const accentColor =
                           DIVISION_BADGE_COLORS[
                             dIdx % DIVISION_BADGE_COLORS.length
@@ -1423,9 +1751,7 @@ export function RegistrationWizard({
                             type="button"
                             role="radio"
                             aria-checked={isSelected}
-                            onClick={() =>
-                              updateChild(idx, "divisionId", div.id)
-                            }
+                            onClick={() => selectChildDivision(idx, div.id)}
                             className={cn(
                               "relative flex w-full flex-col gap-3 rounded-2xl border p-4 text-left transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400",
                               isSelected
@@ -1449,9 +1775,16 @@ export function RegistrationWizard({
                                   />
                                 </span>
                                 <div>
-                                  <p className="font-heading text-base font-semibold text-ink-50">
-                                    {div.name}
-                                  </p>
+                                  <div className="flex flex-wrap items-center gap-2">
+                                    <p className="font-heading text-base font-semibold text-ink-50">
+                                      {div.name}
+                                    </p>
+                                    {isRecommended && (
+                                      <StatusBadge variant="approved">
+                                        Recommended
+                                      </StatusBadge>
+                                    )}
+                                  </div>
                                   <p className="text-xs font-medium text-cyan-400">
                                     Recommended: {div.recommended_grades}
                                   </p>
@@ -1514,8 +1847,8 @@ export function RegistrationWizard({
                       </FieldError>
                     )}
 
-                    {/* Gentle amber grade-mismatch advisory (never blocks selection!) */}
-                    {!gradeCheck.matches && gradeCheck.warning && (
+                    {/* Gentle amber grade-mismatch advisory (only after manual override; never blocks selection) */}
+                    {showMismatchWarning && gradeCheck.warning && (
                       <div
                         role="status"
                         className="flex items-start gap-2.5 rounded-xl border border-warning/40 bg-warning/12 p-3.5 text-sm text-ink-50"
@@ -1621,11 +1954,11 @@ export function RegistrationWizard({
 
               {/* Scrollable Code of Conduct summary */}
               <div className="rounded-2xl border border-white/10 bg-space-900/75 p-4">
-                <div className="mb-2.5 flex items-center justify-between gap-2">
+                <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
                   <p className="font-heading text-sm font-semibold text-gold-400">
                     Ingenium Science Academy — Camp Code of Conduct
                   </p>
-                  <StatusBadge variant="info">Draft Policy</StatusBadge>
+                  <StatusBadge variant="info">Pending Final Review</StatusBadge>
                 </div>
                 <div
                   tabIndex={0}
@@ -1950,6 +2283,7 @@ export function RegistrationWizard({
                 type="button"
                 variant="primary"
                 size="lg"
+                disabled={isStep2BlockedByUsername}
                 onClick={handleNext}
                 trailingIcon={
                   <ArrowRight className="size-4" aria-hidden="true" />
@@ -1972,10 +2306,21 @@ export function RegistrationWizard({
           </div>
         </FeaturedCard>
 
-        <p className="text-center text-xs text-ink-500 sm:text-left">
-          Your progress saves automatically between steps — for your
-          family&apos;s security, passwords are never saved in your browser.
-        </p>
+        <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-ink-500">
+          <p>
+            Your progress (including current step) saves automatically — for
+            your family&apos;s security, passwords are never saved in your
+            browser.
+          </p>
+          <button
+            type="button"
+            onClick={handleClearDraft}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-white/10 bg-space-900/70 px-3 py-1.5 text-xs font-medium text-ink-300 transition-colors hover:border-danger/40 hover:text-ink-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
+          >
+            <RotateCcw className="size-3.5" aria-hidden="true" />
+            <span>Clear draft &amp; start over</span>
+          </button>
+        </div>
       </div>
 
       {/* Right Column: Sticky "What happens next" Card (DESIGN.md §9.4) */}
@@ -2050,6 +2395,7 @@ export function RegistrationWizard({
               type="button"
               variant="primary"
               size="md"
+              disabled={isStep2BlockedByUsername}
               onClick={handleNext}
               trailingIcon={
                 <ArrowRight className="size-4" aria-hidden="true" />
