@@ -102,14 +102,14 @@ export function Footer({
               {contactEmail ? (
                 <a
                   href={`mailto:${contactEmail}`}
-                  className="transition-colors duration-150 hover:text-cyan-400 focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
+                  className="inline-flex min-h-[32px] items-center transition-colors duration-150 hover:text-cyan-400 focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
                 >
                   {contactEmail}
                 </a>
               ) : (
                 <Link
                   href={contactHref}
-                  className="transition-colors duration-150 hover:text-cyan-400 focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
+                  className="inline-flex min-h-[32px] items-center transition-colors duration-150 hover:text-cyan-400 focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
                 >
                   Contact our team
                 </Link>
@@ -128,12 +128,12 @@ export function Footer({
                 <h2 className="font-heading text-xs font-semibold tracking-[0.12em] text-cyan-400 uppercase">
                   {column.title}
                 </h2>
-                <ul className="flex flex-col gap-2.5">
+                <ul className="flex flex-col gap-1">
                   {column.links.map((link) => (
                     <li key={`${column.title}-${link.label}`}>
                       <Link
                         href={link.href}
-                        className="inline-block py-0.5 text-sm text-ink-300 transition-colors duration-150 hover:text-ink-50 focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
+                        className="inline-flex min-h-[32px] items-center py-1 text-sm text-ink-300 transition-colors duration-150 hover:text-ink-50 focus-visible:rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
                       >
                         {link.label}
                       </Link>

@@ -50,7 +50,7 @@ interface FlipUnitProps {
 function FlipUnit({ value, unit, reducedMotion }: FlipUnitProps) {
   return (
     <div className="flex flex-col items-center gap-1.5">
-      <div className="relative flex h-[64px] min-w-[66px] items-center justify-center overflow-hidden rounded-xl border border-white/12 bg-space-900/90 px-2.5 shadow-glow-sm backdrop-blur-md sm:h-[74px] sm:min-w-[78px] sm:rounded-2xl">
+      <div className="relative flex h-[64px] min-w-[74px] items-center justify-center overflow-hidden rounded-xl border border-white/12 bg-space-900/90 px-3.5 shadow-glow-sm backdrop-blur-md sm:h-[74px] sm:min-w-[84px] sm:rounded-2xl sm:px-4">
         {/* Subtle upper glass sheen */}
         <div
           aria-hidden="true"

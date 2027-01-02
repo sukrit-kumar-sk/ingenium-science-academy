@@ -344,19 +344,23 @@ export function FaqBrowser(props: FaqBrowserProps) {
             )}
           </div>
 
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex flex-col gap-3">
             <Tabs
               value={activeCategory}
               onValueChange={(value) => setActiveCategory(value as FaqCategory)}
             >
               <TabsList
                 aria-label="FAQ categories"
-                className="w-full sm:w-auto"
+                className="w-full justify-start lg:w-auto lg:flex-nowrap"
               >
                 {CATEGORY_META.map((cat) => {
                   const Icon = cat.icon;
                   return (
-                    <TabsTrigger key={cat.id} value={cat.id}>
+                    <TabsTrigger
+                      key={cat.id}
+                      value={cat.id}
+                      className="px-3 py-1.5 text-xs sm:text-sm"
+                    >
                       {Icon && <Icon className="size-4" aria-hidden="true" />}
                       <span>{cat.label}</span>
                       <span className="ml-0.5 rounded-full bg-space-950/35 px-1.5 py-0.5 text-[11px] font-semibold">
@@ -368,17 +372,31 @@ export function FaqBrowser(props: FaqBrowserProps) {
               </TabsList>
             </Tabs>
 
-            <p
-              className="text-sm text-ink-300"
-              aria-live="polite"
-              role="status"
-            >
-              Showing{" "}
-              <span className="font-semibold text-ink-50">
-                {filteredItems.length}
-              </span>{" "}
-              of {allItems.length} questions
-            </p>
+            <div className="flex items-center justify-between gap-2">
+              <p
+                className="text-sm text-ink-300"
+                aria-live="polite"
+                role="status"
+              >
+                Showing{" "}
+                <span className="font-semibold text-ink-50">
+                  {filteredItems.length}
+                </span>{" "}
+                of {allItems.length} questions
+              </p>
+              {hasFilters && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQuery("");
+                    setActiveCategory("all");
+                  }}
+                  className="inline-flex min-h-[32px] cursor-pointer items-center rounded-lg px-2 text-xs font-semibold text-cyan-400 transition-colors hover:text-ink-50 focus-visible:outline-2 focus-visible:outline-cyan-400"
+                >
+                  Clear filters
+                </button>
+              )}
+            </div>
           </div>
         </div>
       </div>
@@ -457,7 +475,7 @@ export function FaqBrowser(props: FaqBrowserProps) {
                   You can also reach us at{" "}
                   <a
                     href={`mailto:${props.contactEmail}`}
-                    className="font-medium text-cyan-400 underline-offset-4 hover:underline"
+                    className="inline-flex min-h-[32px] items-center font-medium text-cyan-400 underline-offset-4 hover:underline"
                   >
                     {props.contactEmail}
                   </a>

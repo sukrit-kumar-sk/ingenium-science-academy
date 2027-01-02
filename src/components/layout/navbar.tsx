@@ -125,7 +125,7 @@ export function Navbar({
         className={cn(
           "sticky top-0 z-40 h-[72px] w-full transition-all duration-250",
           isScrolled
-            ? "border-b border-white/10 bg-space-900/80 shadow-[0_4px_24px_rgba(6,11,31,0.5)] backdrop-blur-xl"
+            ? "border-b border-white/12 bg-space-950/95 shadow-[0_8px_32px_rgba(6,11,31,0.75)] backdrop-blur-2xl"
             : "border-b border-transparent bg-transparent",
           className
         )}
@@ -158,7 +158,7 @@ export function Navbar({
                   href={item.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "relative inline-flex flex-col items-center justify-center rounded-xl px-3.5 py-2 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400",
+                    "relative inline-flex min-h-[36px] flex-col items-center justify-center rounded-xl px-3.5 py-2 text-sm font-medium transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400",
                     active
                       ? "text-ink-50"
                       : "text-ink-300 hover:bg-white/5 hover:text-ink-50"
