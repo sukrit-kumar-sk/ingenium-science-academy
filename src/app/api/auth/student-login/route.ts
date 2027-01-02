@@ -1,11 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { studentUsernameToInternalEmail } from "@/lib/auth/constants";
-import {
-  checkStudentLoginRateLimit,
-  clearStudentLoginFailures,
-  extractClientIp,
-  recordStudentLoginFailure,
-} from "@/lib/auth/rate-limit";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 import { studentLoginSchema } from "@/lib/validation";
 
@@ -46,24 +40,6 @@ export async function POST(request: NextRequest) {
   }
 
   const { username, password } = parsed.data;
-  const clientIp = extractClientIp(request.headers);
-
-  const rateLimit = checkStudentLoginRateLimit(clientIp, username);
-  if (!rateLimit.allowed) {
-    return NextResponse.json(
-      {
-        ok: false,
-        error:
-          "Too many tries! Wait a few minutes, or ask your parent to help reset your password.",
-      },
-      {
-        status: 429,
-        headers: {
-          "Retry-After": String(rateLimit.retryAfterSeconds),
-        },
-      }
-    );
-  }
 
   const supabase = await createServerSupabaseClient();
   if (!supabase) {
@@ -84,7 +60,6 @@ export async function POST(request: NextRequest) {
   });
 
   if (error || !data.user) {
-    recordStudentLoginFailure(clientIp, username);
     return NextResponse.json(
       {
         ok: false,
@@ -103,7 +78,6 @@ export async function POST(request: NextRequest) {
 
   if (profile?.role !== "student") {
     await supabase.auth.signOut();
-    recordStudentLoginFailure(clientIp, username);
     return NextResponse.json(
       {
         ok: false,
@@ -113,8 +87,6 @@ export async function POST(request: NextRequest) {
       { status: 403 }
     );
   }
-
-  clearStudentLoginFailures(clientIp, username);
 
   const { data: student } = await supabase
     .from("students")
