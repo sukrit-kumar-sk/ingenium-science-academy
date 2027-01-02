@@ -146,7 +146,7 @@ export async function POST(request: NextRequest) {
         ok: true,
         mode: "preview",
         message:
-          "Mission submitted in preview mode! Connect Supabase to store registrations and trigger confirmation emails.",
+          "Mission submitted in preview mode! Connect Supabase to store registrations live.",
         results,
       },
       { status: 201 }
