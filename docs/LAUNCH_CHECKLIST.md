@@ -1,6 +1,6 @@
 # Ingenium Science Academy — Production Launch Checklist
 
-Use this checklist to take the verified codebase live on **GitHub + Supabase + Vercel + Resend**. No secrets belong in Git — keep all keys strictly in `.env.local` (local dev) and Vercel Environment Variables (production/preview).
+Use this checklist to take the verified codebase live on **GitHub + Supabase + Vercel**. No secrets belong in Git — keep all keys strictly in `.env.local` (local dev) and Vercel Environment Variables (production/preview).
 
 ---
 
@@ -58,30 +58,17 @@ Use this checklist to take the verified codebase live on **GitHub + Supabase + V
 
 ---
 
-## 4. Resend Email Setup (Transactional Emails & Reminders)
-- [ ] Create a free account at [resend.com](https://resend.com).
-- [ ] Generate an API key (`RESEND_API_KEY`).
-- [ ] Verify your sender domain (or use Resend's sandbox sender for testing) and set `RESEND_FROM_EMAIL` (e.g. `Ingenium Science Academy <hello@yourdomain.com>`).
-- [ ] For local/staging testing without emailing real families, set `EMAIL_DEV_OVERRIDE` to a single test inbox (ignored in production).
-- [ ] Review `/api/cron/camp-reminder` and `vercel.json` schedule (`0 13 * * 1` — Mondays at 13:00 UTC / 9:00 AM EDT).
-
----
-
-## 5. Vercel Project, Environment Variables & Cron
+## 4. Vercel Project & Environment Variables
 - [ ] Sign in to [vercel.com](https://vercel.com) and import the GitHub repository (enables automatic Preview deploys on every branch/PR).
 - [ ] Add all required environment variables in **Settings → Environment Variables** (Production & Preview):
   - `NEXT_PUBLIC_SUPABASE_URL`
   - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
   - `SUPABASE_SERVICE_ROLE_KEY` *(Production/Preview server-only — never expose publicly)*
-  - `RESEND_API_KEY`
-  - `RESEND_FROM_EMAIL` *(optional; defaults safely)*
-  - `CRON_SECRET` *(generate a strong random secret; Vercel sends `Authorization: Bearer $CRON_SECRET` to `/api/cron/camp-reminder`)*
   - `NEXT_PUBLIC_SITE_URL` *(set to `https://<your-project>.vercel.app` or your custom domain)*
 - [ ] Trigger a production deploy and verify:
   - `/` loads cleanly over HTTPS with security headers (`X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `Permissions-Policy`, `Content-Security-Policy`).
   - `/sitemap.xml` and `/robots.txt` return HTTP `200` (and `/robots.txt` disallows `/student`, `/parent`, `/staff`, `/dev`, `/api`).
   - `/student`, `/parent`, `/staff` redirect unauthenticated visitors to `/login`.
-  - `/api/cron/camp-reminder` returns HTTP `401` without `Authorization: Bearer $CRON_SECRET`.
   - `/api/certificate/preview?preview=1` returns HTTP `401` in live production mode.
 
 ---
@@ -92,13 +79,13 @@ Use this checklist to take the verified codebase live on **GitHub + Supabase + V
 - [ ] *(Recommended in `PLAN.md` §10)* Add a dedicated `/privacy` Privacy Policy page before opening registration.
 - [ ] **Remove or protect `/dev/styleguide`:** Delete `src/app/dev/styleguide/` (or gate it behind `staff` auth / `notFound()` in production) before public launch.
 - [ ] **End-to-end smoke test:** Register a test parent + child → approve in `/staff/registrations` → log in as student → verify `JOIN CLASS` appears → submit homework with a file upload → grade in `/staff/homework` → mark attendance → verify badge + XP → verify Certificate PDF downloads when attendance threshold is met → delete test records before opening registration!
+- [ ] **End-to-end smoke test:** Register a test parent + child → approve in `/staff/registrations` → log in as student → verify **Open Google Classroom** & **Join Class** appear (and `/student/homework` & `/student/recordings` show friendly Google Classroom handoff cards) → mark attendance in `/staff/attendance` → verify Certificate of Completion PDF downloads when attendance threshold (default ≥ 8/10) is met → delete test records before opening registration!
 
 ---
 
 ## 7. Free-Tier Limits to Monitor
 - **Supabase Free Tier:** 500 MB Postgres DB, 1 GB Storage (`homework-uploads` capped at 10 MB/file, images 5 MB/file), 50,000 MAUs. For ~75 campers, usage stays well within free tier.
-- **Vercel Hobby Tier:** Check serverless function invocations, bandwidth, and Cron job limits (`1` daily/weekly cron easily fits).
-- **Resend Free Tier:** 3,000 emails/month (100 emails/day). Batch camp reminders carefully so total daily sends stay below 100/day for ~75 families.
+- **Vercel Hobby Tier:** Check serverless function invocations and bandwidth limits.
 
 ---
 
@@ -107,4 +94,3 @@ Use this checklist to take the verified codebase live on **GitHub + Supabase + V
 2. Add the DNS records Vercel provides.
 3. Update `NEXT_PUBLIC_SITE_URL` in Vercel env vars and redeploy.
 4. Update **Site URL** and **Redirect URLs** in Supabase Auth → URL Configuration to the new domain.
-5. Update your verified sender domain in Resend (`RESEND_FROM_EMAIL`).

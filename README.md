@@ -19,7 +19,7 @@ The platform supports three roles:
 - **Forms & Validation:** React Hook Form + Zod (client & server)
 - **Dates & Time Zones:** `date-fns` + `date-fns-tz` (stored in US Eastern, displayed in ET + viewer local time)
 - **Backend:** Supabase (Postgres, Auth, Storage, Row Level Security)
-- **Email:** Resend (transactional emails, Phase 8 / J13)
+- **Email:** Supabase Auth built-in emails only (sign-up verification & password reset); camp updates live in Google Classroom
 - **Hosting:** Vercel
 - **Package Manager:** `npm`
 
@@ -30,7 +30,7 @@ The platform supports three roles:
 - **Node.js** (LTS / 20+ recommended) and **npm**
 - **Git**
 - **Docker Desktop** + **Supabase CLI** (for local Postgres/Auth/Storage via `supabase start`)
-- **Accounts (for remote deployment):** GitHub, Vercel, Supabase, and Resend (needed by Phase 8)
+- **Accounts (for remote deployment):** GitHub, Vercel, and Supabase
 
 ---
 
@@ -53,7 +53,6 @@ cp .env.example .env.local
 | `NEXT_PUBLIC_SUPABASE_URL` | Public | Supabase project API URL (`http://127.0.0.1:54321` for local dev, or your project URL from Supabase Dashboard -> Project Settings -> API). |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Public | Supabase anonymous/publishable key. Safe for browser use; Postgres Row Level Security (RLS) enforces all access rules. |
 | `SUPABASE_SERVICE_ROLE_KEY` | **Server-only secret** | Supabase service role key (bypasses RLS). Used only in trusted server routes/actions (e.g., creating hidden internal student auth accounts). Never expose to client components. |
-| `RESEND_API_KEY` | **Server-only secret** | Resend API key for transactional emails (registration received, approved, camp reminders). Create at [resend.com/api-keys](https://resend.com/api-keys). |
 | `NEXT_PUBLIC_SITE_URL` | Public | Canonical site URL (`http://localhost:3000` locally, or `https://<your-app>.vercel.app` in production). |
 
 ---

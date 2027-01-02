@@ -21,7 +21,7 @@ Any AI agent (or human) working on this project MUST follow these rules.
 - Tailwind CSS + shadcn/ui
 - Framer Motion for animation; React Three Fiber for the 3D hero only
 - Supabase (Postgres, Auth, Storage) with Row Level Security on **every** table
-- Resend for email, Vercel for hosting
+- Vercel for hosting (Supabase Auth handles sign-up/password-reset emails; Resend removed)
 - Package manager: npm
 
 ## 3. Code rules
