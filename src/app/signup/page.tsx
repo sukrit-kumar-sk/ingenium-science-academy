@@ -17,7 +17,7 @@ export default function SignUpPage() {
     <AuthSplitShell
       eyebrow="Parent Registration"
       title="Create your parent account."
-      subtitle="Set up your family login first — you'll register your children and pick their camp divisions right after verifying your email."
+      subtitle="Set up your family login first — then sign in to register your children and pick their camp divisions."
     >
       <SignUpForm />
     </AuthSplitShell>

@@ -191,7 +191,7 @@ export async function parentSignUpAction(
   return {
     ok: true,
     message:
-      "Check your email for a verification link to finish activating your parent account.",
+      "Your parent account is ready! Sign in now to register your children and pick their camp divisions.",
   };
 }
 

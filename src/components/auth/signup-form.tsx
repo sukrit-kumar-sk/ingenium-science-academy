@@ -47,10 +47,10 @@ export function SignUpForm() {
       return;
     }
 
-    toast.success("Verification email sent!");
+    toast.success("Account created! You can sign in now.");
     setSuccessMessage(
       result.message ??
-        "Check your email to verify your account and start registering your young scientist."
+        "Your parent account is ready! Sign in now to register your young scientist."
     );
   };
 
@@ -65,7 +65,7 @@ export function SignUpForm() {
         </span>
 
         <h2 className="type-h3 mt-5 text-ink-50">
-          Check your email to verify your account!
+          Your parent account is ready!
         </h2>
         <p className="type-small mt-2.5 max-w-sm text-ink-300">
           {successMessage}

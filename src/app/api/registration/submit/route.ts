@@ -253,7 +253,7 @@ export async function POST(request: NextRequest) {
       await admin.auth.admin.createUser({
         email: parent.email,
         password: parent.password,
-        email_confirm: false,
+        email_confirm: true,
         user_metadata: {
           full_name: parent.fullName,
           phone: parent.phone,
