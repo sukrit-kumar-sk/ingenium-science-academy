@@ -212,16 +212,29 @@ export default async function HomePage() {
   const teacherById = new Map(teachers.map((t) => [t.id, t]));
 
   return (
-    <div className="relative flex min-h-screen flex-col bg-space-950 text-ink-50">
-      <Starfield />
-
-      <Navbar />
-
+    <>
       <main className="relative z-10 flex-1">
         {/* ================================================================
             1. HERO BAND (DESIGN.md §9.1)
            ================================================================ */}
-        <section className="relative -mt-[72px] overflow-x-clip pt-[calc(72px+2.5rem)] pb-16 sm:pt-[calc(72px+4rem)] sm:pb-24">
+        <section className="relative -mt-[72px] overflow-x-clip overflow-y-hidden pt-[calc(72px+2.5rem)] pb-16 sm:pt-[calc(72px+4rem)] sm:pb-24">
+          {/* Atmospheric Higgsfield cosmic horizon backdrop */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0"
+          >
+            <Image
+              src="/images/scenes/home-hero-backdrop.webp"
+              alt=""
+              fill
+              preload
+              fetchPriority="high"
+              sizes="100vw"
+              className="object-cover object-center opacity-55"
+            />
+            <div className="absolute inset-0 bg-gradient-to-r from-space-950/92 via-space-950/60 to-space-950/25" />
+            <div className="absolute inset-x-0 bottom-0 h-32 bg-gradient-to-t from-space-950 to-transparent" />
+          </div>
           <AuroraGlow variant="hero" />
 
           <div className="relative z-10 mx-auto grid w-full max-w-[1200px] grid-cols-1 items-center gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-8">
@@ -307,7 +320,15 @@ export default async function HomePage() {
         {/* ================================================================
             3. HOW IT WORKS (4 Orbs Connected by an Orbit Line)
            ================================================================ */}
-        <Section id="how-it-works" spacing="default">
+        <Section
+          id="how-it-works"
+          spacing="default"
+          backdrop={{
+            src: "/images/scenes/bg-how-it-works.webp",
+            imageClassName: "opacity-55",
+            parallax: 36,
+          }}
+        >
           <Reveal>
             <div className="mx-auto max-w-2xl text-center">
               <p className="type-eyebrow">Mission Flight Plan</p>
@@ -357,7 +378,16 @@ export default async function HomePage() {
         {/* ================================================================
             4. TWO WEEKS, TWO MISSIONS (Discover -> Apply)
            ================================================================ */}
-        <Section id="two-weeks" aurora spacing="default">
+        <Section
+          id="two-weeks"
+          aurora
+          spacing="default"
+          backdrop={{
+            src: "/images/scenes/bg-two-weeks.webp",
+            imageClassName: "opacity-65",
+            parallax: 44,
+          }}
+        >
           <Reveal>
             <div className="mx-auto max-w-2xl text-center">
               <p className="type-eyebrow">Two Weeks, Two Missions</p>
@@ -378,6 +408,15 @@ export default async function HomePage() {
             <RevealItem>
               <FeaturedCard className="flex h-full flex-col justify-between p-7 sm:p-8">
                 <div>
+                  <div className="relative mb-5 aspect-[4/3] w-full overflow-hidden rounded-2xl border border-cyan-400/20 bg-space-950/80">
+                    <Image
+                      src="/images/scenes/week-discover.webp"
+                      alt="Brushed-gold compass, glowing glass prism refracting cyan light, and orbital rings representing Week 1 Discover"
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 520px"
+                      className="object-cover"
+                    />
+                  </div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <StatusBadge variant="info" dot>
                       Week 1 · Discover
@@ -417,6 +456,15 @@ export default async function HomePage() {
             <RevealItem>
               <FeaturedCard className="flex h-full flex-col justify-between p-7 sm:p-8">
                 <div>
+                  <div className="relative mb-5 aspect-[4/3] w-full overflow-hidden rounded-2xl border border-gold-500/25 bg-space-950/80">
+                    <Image
+                      src="/images/scenes/week-apply.webp"
+                      alt="Miniature orbital research satellite and golden innovation beacon above Earth representing Week 2 Apply"
+                      fill
+                      sizes="(max-width: 1024px) 100vw, 520px"
+                      className="object-cover"
+                    />
+                  </div>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <StatusBadge variant="gold" dot>
                       Week 2 · Apply
@@ -556,7 +604,16 @@ export default async function HomePage() {
         {/* ================================================================
             6. CHOOSE YOUR DIVISION (Live Seats + ET & Local Time)
            ================================================================ */}
-        <Section id="divisions" spacing="default">
+        <Section
+          id="divisions"
+          spacing="default"
+          backdrop={{
+            src: "/images/scenes/bg-divisions.webp",
+            position: "bottom",
+            imageClassName: "opacity-70",
+            parallax: 28,
+          }}
+        >
           <Reveal>
             <div className="mx-auto max-w-2xl text-center">
               <p className="type-eyebrow">Age-Matched Cohorts</p>
@@ -644,7 +701,16 @@ export default async function HomePage() {
         {/* ================================================================
             7. INTERACTIVE "WHICH SCIENTIST ARE YOU?" QUIZ
            ================================================================ */}
-        <Section id="scientist-quiz" aurora spacing="default">
+        <Section
+          id="scientist-quiz"
+          aurora
+          spacing="default"
+          backdrop={{
+            src: "/images/scenes/bg-scientist-quiz.webp",
+            imageClassName: "opacity-65",
+            parallax: 42,
+          }}
+        >
           <Reveal>
             <div className="mx-auto mb-10 max-w-2xl text-center">
               <p className="type-eyebrow">For Young Explorers</p>
@@ -791,7 +857,23 @@ export default async function HomePage() {
            ================================================================ */}
         <Section id="ready-for-launch" aurora spacing="default">
           <Reveal>
-            <FeaturedCard className="mx-auto max-w-4xl px-6 py-12 text-center sm:px-12 sm:py-16">
+            <FeaturedCard
+              className="mx-auto max-w-4xl px-6 py-12 text-center sm:px-12 sm:py-16"
+              backdrop={
+                <>
+                  <Image
+                    src="/images/scenes/launch-cta-backdrop.webp"
+                    alt=""
+                    fill
+                    loading="eager"
+                    decoding="async"
+                    sizes="(max-width: 896px) 100vw, 896px"
+                    className="object-cover object-right opacity-50"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-r from-space-950/88 via-space-950/72 to-space-950/45" />
+                </>
+              }
+            >
               <p className="type-eyebrow">{dateRangeLong}</p>
               <h2 className="type-h1 mt-3 text-ink-50">
                 Ready for <span className="text-gold-gradient">launch?</span>

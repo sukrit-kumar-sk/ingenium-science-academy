@@ -39,6 +39,8 @@ GlassCard.displayName = "GlassCard";
 
 export interface FeaturedCardProps extends React.HTMLAttributes<HTMLDivElement> {
   glow?: boolean;
+  /** Optional full-bleed background layer rendered edge-to-edge behind card padding. */
+  backdrop?: React.ReactNode;
 }
 
 /**
@@ -46,20 +48,35 @@ export interface FeaturedCardProps extends React.HTMLAttributes<HTMLDivElement> 
  * with subtle aurora glow behind.
  */
 const FeaturedCard = React.forwardRef<HTMLDivElement, FeaturedCardProps>(
-  ({ className, glow = true, children, ...props }, ref) => (
+  ({ className, glow = true, backdrop, children, style, ...props }, ref) => (
     <div
       ref={ref}
       data-slot="featured-card"
       className={cn(
-        "glass-border relative overflow-hidden rounded-3xl bg-space-800/70 p-6 backdrop-blur-xl sm:p-8",
+        "relative overflow-hidden rounded-3xl border border-transparent bg-space-800/70 p-6 backdrop-blur-xl sm:p-8",
         className
       )}
+      style={{
+        backgroundImage:
+          "linear-gradient(rgba(15, 25, 63, 0.85), rgba(15, 25, 63, 0.85)), linear-gradient(135deg, rgba(56,214,245,0.5), rgba(124,92,255,0.25), rgba(245,185,53,0.45))",
+        backgroundOrigin: "padding-box, border-box",
+        backgroundClip: "padding-box, border-box",
+        ...style,
+      }}
       {...props}
     >
+      {backdrop && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 z-0"
+        >
+          {backdrop}
+        </div>
+      )}
       {glow && (
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-12 opacity-60"
+          className="pointer-events-none absolute -inset-12 z-0 opacity-60"
         >
           <div className="absolute top-0 left-0 size-56 rounded-full bg-violet-500/20 blur-3xl" />
           <div className="absolute right-0 bottom-0 size-56 rounded-full bg-cyan-400/15 blur-3xl" />

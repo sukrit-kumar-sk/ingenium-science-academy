@@ -168,12 +168,12 @@ export default async function AboutPage() {
                       className="absolute inset-4 rounded-full bg-cyan-400/15 blur-2xl"
                     />
                     <Image
-                      src={explorerIllustration.src}
-                      alt={explorerIllustration.alt}
-                      width={320}
-                      height={320}
-                      priority
-                      className="relative z-10 h-auto w-full object-contain drop-shadow-[0_14px_32px_rgba(6,11,31,0.75)]"
+                      src="/images/scenes/about-hero-observatory.webp"
+                      alt="Stylized futuristic gold and cyan space-science observatory dome with telescope dish under a violet nebula"
+                      width={340}
+                      height={340}
+                      preload
+                      className="relative z-10 h-auto w-full rounded-2xl object-cover drop-shadow-[0_14px_32px_rgba(6,11,31,0.75)]"
                     />
                   </div>
 

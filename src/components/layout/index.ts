@@ -19,6 +19,7 @@ export {
 } from "./reveal";
 export { TiltCard, type TiltCardProps } from "./tilt-card";
 export { Section, type SectionProps, type SectionSpacing } from "./section";
+export { SectionBackdrop, type SectionBackdropProps } from "./section-backdrop";
 export { PageHeader, type PageHeaderProps } from "./page-header";
 export {
   AnnouncementBanner,

@@ -1,4 +1,6 @@
+import { Suspense } from "react";
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -43,7 +45,7 @@ const IMPACT_PILLARS = [
   {
     title: "Empowering Young Explorers",
     description:
-      "Supports interactive digital missions, accessible learning platforms, achievement badges, and personalized completion certificates that celebrate every learner's curiosity.",
+      "Supports accessible live virtual classrooms, attendance tracking, Google Classroom resources, and personalized completion certificates that celebrate every learner's curiosity.",
     icon: Rocket,
     accentClass: "bg-cyan-400/15 text-cyan-400 border-cyan-400/30",
   },
@@ -56,18 +58,26 @@ const IMPACT_PILLARS = [
   },
 ] as const;
 
-export default async function DonatePage() {
+async function DonateContent() {
   const settings = await getPublicCampSettings();
 
   return (
-    <div className="relative flex min-h-screen flex-col">
-      <Starfield />
-      <Navbar />
-
+    <>
       <main className="relative z-10 flex-1">
         {/* Hero */}
         <Section spacing="hero" aurora className="pb-10 md:pb-14">
           <div className="mx-auto flex max-w-3xl flex-col items-center gap-8 text-center">
+            <div className="relative w-full max-w-[300px] overflow-hidden rounded-3xl border border-gold-500/25 bg-space-950/80 shadow-glow-gold sm:max-w-[340px]">
+              <Image
+                src="/images/scenes/donate-hero-beacon.webp"
+                alt="Glowing golden star energy core floating inside cyan orbital rings and starlight"
+                width={340}
+                height={255}
+                preload
+                className="h-auto w-full object-cover"
+              />
+            </div>
+
             <PageHeader
               align="center"
               eyebrow="Support Young Scientists"
@@ -177,6 +187,37 @@ export default async function DonatePage() {
         contactEmail={settings.contactEmail}
         copyright={`© ${settings.campYear} ${settings.campName}. All rights reserved.`}
       />
+    </>
+  );
+}
+
+function DonateFallback() {
+  return (
+    <>
+      <main className="relative z-10 flex-1">
+        <Section spacing="hero" aurora className="pb-16">
+          <PageHeader
+            align="center"
+            eyebrow="Support Young Scientists"
+            title="Fuel the Next Generation of Scientists"
+            highlight="Next Generation"
+            subtitle="100% free for every family. Optional community contributions will help keep virtual STEM education accessible to curious kids everywhere."
+          />
+        </Section>
+      </main>
+      <Footer />
+    </>
+  );
+}
+
+export default function DonatePage() {
+  return (
+    <div className="relative flex min-h-screen flex-col">
+      <Starfield />
+      <Navbar />
+      <Suspense fallback={<DonateFallback />}>
+        <DonateContent />
+      </Suspense>
     </div>
   );
 }

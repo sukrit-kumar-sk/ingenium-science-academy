@@ -3,6 +3,7 @@ import { cn } from "@/lib/utils";
 import { AuroraGlow } from "./aurora-glow";
 import { BlueprintGrid } from "./blueprint-grid";
 import { Reveal } from "./reveal";
+import { SectionBackdrop, type SectionBackdropProps } from "./section-backdrop";
 
 export type SectionSpacing = "default" | "compact" | "hero" | "none";
 
@@ -16,6 +17,8 @@ export interface SectionProps extends HTMLAttributes<HTMLElement> {
   blueprint?: boolean;
   /** Wrap inner content with scroll Reveal animation. */
   reveal?: boolean;
+  /** Optional full-bleed parallax Higgsfield background image for this section. */
+  backdrop?: SectionBackdropProps;
   /** Optional class override on the max-w-[1200px] inner container. */
   containerClassName?: string;
 }
@@ -37,6 +40,7 @@ export function Section({
   aurora = false,
   blueprint = false,
   reveal = false,
+  backdrop,
   className,
   containerClassName,
   ...props
@@ -55,12 +59,13 @@ export function Section({
   return (
     <section
       className={cn(
-        "relative overflow-x-clip",
+        "relative overflow-x-clip overflow-y-hidden",
         SPACING_CLASSES[spacing],
         className
       )}
       {...props}
     >
+      {backdrop && <SectionBackdrop {...backdrop} />}
       {aurora && <AuroraGlow variant="section" />}
       {blueprint && <BlueprintGrid />}
       {reveal ? <Reveal>{content}</Reveal> : content}
