@@ -280,8 +280,8 @@ const WHAT_HAPPENS_NEXT = [
   },
   {
     icon: Mail,
-    title: "2. Confirmation email arrives",
-    body: "Parents receive an approval email with Google Classroom links, join instructions, and camp tips.",
+    title: "2. Approval status updates",
+    body: "Once approved, your Parent and Student dashboards unlock Google Classroom links, join instructions, and your Attendance tracker.",
   },
   {
     icon: Rocket,
