@@ -82,6 +82,7 @@ export function StaffShell({
 
     return {
       label: def.label,
+      mobileLabel: def.mobileLabel,
       href: def.href,
       icon: <Icon className="size-4" strokeWidth={1.75} aria-hidden="true" />,
       badge,

@@ -1,6 +1,5 @@
 import type { LucideIcon } from "lucide-react";
 import {
-  BookOpen,
   CalendarDays,
   CheckSquare,
   GraduationCap,
@@ -20,8 +19,8 @@ export interface StaffNavDefinition {
     | "registrations"
     | "schedule"
     | "sessions"
-    | "homework"
     | "attendance"
+    | "homework"
     | "teachers"
     | "announcements"
     | "messages"
@@ -29,18 +28,23 @@ export interface StaffNavDefinition {
     | "settings"
     | "feedback";
   label: string;
+  mobileLabel?: string;
   href: string;
   icon: LucideIcon;
   exact?: boolean;
 }
 
 /**
- * Complete 12-route Staff Console navigation definition (DESIGN.md §9.10 & J8/J11/J12).
+ * Staff Console navigation aligned with the Google Classroom-first model:
+ * Highlights Registrations, Schedule, Sessions & Classroom Links, Attendance,
+ * Classroom hub (`/staff/homework`), Announcements, Messages, Staff, Settings,
+ * and Feedback.
  */
 export const STAFF_NAV_DEFINITIONS: readonly StaffNavDefinition[] = [
   {
     key: "overview",
     label: "Overview",
+    mobileLabel: "Home",
     href: "/staff",
     icon: LayoutDashboard,
     exact: true,
@@ -48,38 +52,42 @@ export const STAFF_NAV_DEFINITIONS: readonly StaffNavDefinition[] = [
   {
     key: "registrations",
     label: "Registrations",
+    mobileLabel: "Signups",
     href: "/staff/registrations",
     icon: Users,
   },
   {
     key: "schedule",
     label: "Schedule",
+    mobileLabel: "Schedule",
     href: "/staff/schedule",
     icon: CalendarDays,
   },
   {
     key: "sessions",
-    label: "Sessions",
+    label: "Sessions & Links",
+    mobileLabel: "Sessions",
     href: "/staff/sessions",
     icon: Video,
   },
   {
-    key: "homework",
-    label: "Homework",
-    href: "/staff/homework",
-    icon: BookOpen,
-  },
-  {
     key: "attendance",
     label: "Attendance",
+    mobileLabel: "Attend",
     href: "/staff/attendance",
     icon: CheckSquare,
+  },
+  {
+    key: "homework",
+    label: "Classroom",
+    href: "/staff/homework",
+    icon: GraduationCap,
   },
   {
     key: "teachers",
     label: "Teachers",
     href: "/staff/teachers",
-    icon: GraduationCap,
+    icon: Users,
   },
   {
     key: "announcements",

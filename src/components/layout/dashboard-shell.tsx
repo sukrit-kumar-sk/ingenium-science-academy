@@ -1,14 +1,24 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { Menu } from "lucide-react";
+import {
+  Sheet,
+  SheetContent,
+  SheetDescription,
+  SheetHeader,
+  SheetTitle,
+} from "@/components/ui";
 import { cn } from "@/lib/utils";
 import { BrandLogo } from "./brand-logo";
 
 export interface DashboardNavItem {
   /** Display label for the navigation item. */
   label: string;
+  /** Optional concise label for the compact mobile bottom tab bar. */
+  mobileLabel?: string;
   /** Destination URL. */
   href: string;
   /** Lucide icon element (e.g. <Home className="size-5" />). */
@@ -65,6 +75,7 @@ export function DashboardShell({
   className,
 }: DashboardShellProps) {
   const pathname = usePathname();
+  const [moreOpen, setMoreOpen] = useState(false);
   const isStudent = variant === "student";
 
   const isItemActive = (item: DashboardNavItem) => {
@@ -74,8 +85,11 @@ export function DashboardShell({
     return pathname === item.href || pathname.startsWith(`${item.href}/`);
   };
 
-  // Mobile bottom tab bar caps cleanly at 5 primary destinations
-  const mobileItems = items.slice(0, 5);
+  // When there are >5 routes, show 4 primary destinations + a "More" drawer button
+  const hasOverflowMenu = items.length > 5;
+  const mobileItems = hasOverflowMenu ? items.slice(0, 4) : items.slice(0, 5);
+  const overflowItems = hasOverflowMenu ? items.slice(4) : [];
+  const isOverflowActive = overflowItems.some(isItemActive);
 
   return (
     <div
@@ -229,7 +243,7 @@ export function DashboardShell({
           <ul
             className="mx-auto grid max-w-lg items-stretch gap-1"
             style={{
-              gridTemplateColumns: `repeat(${Math.max(1, mobileItems.length)}, minmax(0, 1fr))`,
+              gridTemplateColumns: `repeat(${Math.max(1, mobileItems.length + (hasOverflowMenu ? 1 : 0))}, minmax(0, 1fr))`,
             }}
           >
             {mobileItems.map((item) => {
@@ -240,7 +254,7 @@ export function DashboardShell({
                     href={item.href}
                     aria-current={active ? "page" : undefined}
                     className={cn(
-                      "relative flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-xl px-1.5 py-2 text-center transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400",
+                      "relative flex min-h-[60px] flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-center transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400",
                       active
                         ? "text-gold-400"
                         : "text-ink-300 hover:bg-white/5 hover:text-ink-50"
@@ -267,14 +281,112 @@ export function DashboardShell({
                         isStudent ? "text-xs font-semibold" : "text-[11px]"
                       )}
                     >
-                      {item.label}
+                      {item.mobileLabel ?? item.label}
                     </span>
                   </Link>
                 </li>
               );
             })}
+            {hasOverflowMenu && (
+              <li>
+                <button
+                  type="button"
+                  onClick={() => setMoreOpen(true)}
+                  aria-expanded={moreOpen}
+                  className={cn(
+                    "relative flex min-h-[60px] w-full flex-col items-center justify-center gap-1 rounded-xl px-1 py-2 text-center transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400",
+                    isOverflowActive
+                      ? "text-gold-400"
+                      : "text-ink-300 hover:bg-white/5 hover:text-ink-50"
+                  )}
+                >
+                  {isOverflowActive && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute top-0 left-1/2 h-0.5 w-8 -translate-x-1/2 rounded-full bg-gold-500 shadow-[0_0_12px_rgba(245,185,53,0.75)]"
+                    />
+                  )}
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      "inline-flex size-7 items-center justify-center rounded-lg",
+                      isOverflowActive && "bg-gold-500/15 text-gold-400"
+                    )}
+                  >
+                    <Menu className="size-4" strokeWidth={1.75} />
+                  </span>
+                  <span className="max-w-full truncate text-[11px] font-medium">
+                    More
+                  </span>
+                </button>
+              </li>
+            )}
           </ul>
         </nav>
+
+        {hasOverflowMenu && (
+          <Sheet open={moreOpen} onOpenChange={setMoreOpen}>
+            <SheetContent side="right" className="w-[300px] sm:w-[320px]">
+              <SheetHeader>
+                <SheetTitle>{roleLabel ?? "Menu"}</SheetTitle>
+                <SheetDescription>
+                  Navigate to any workspace section.
+                </SheetDescription>
+              </SheetHeader>
+              <nav className="mt-4 flex flex-col gap-1.5 overflow-y-auto px-1">
+                {items.map((item) => {
+                  const active = isItemActive(item);
+                  return (
+                    <Link
+                      key={`sheet-${item.href}-${item.label}`}
+                      href={item.href}
+                      onClick={() => setMoreOpen(false)}
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors",
+                        active
+                          ? "border border-gold-500/35 bg-gold-500/12 text-ink-50"
+                          : "border border-transparent text-ink-300 hover:bg-space-700/60 hover:text-ink-50"
+                      )}
+                    >
+                      <span
+                        aria-hidden="true"
+                        className={cn(
+                          "inline-flex size-8 shrink-0 items-center justify-center rounded-lg",
+                          active
+                            ? "bg-gold-500/20 text-gold-400"
+                            : "bg-space-700/60 text-cyan-400"
+                        )}
+                      >
+                        {item.icon}
+                      </span>
+                      <span className="min-w-0 flex-1 truncate">
+                        {item.label}
+                      </span>
+                      {item.badge !== undefined && (
+                        <span
+                          className={cn(
+                            "inline-flex min-w-6 items-center justify-center rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums",
+                            active
+                              ? "bg-gold-500 text-space-950"
+                              : "bg-cyan-400/15 text-cyan-400"
+                          )}
+                        >
+                          {item.badge}
+                        </span>
+                      )}
+                    </Link>
+                  );
+                })}
+              </nav>
+              {sidebarFooter && (
+                <div className="mt-auto border-t border-white/10 pt-4">
+                  {sidebarFooter}
+                </div>
+              )}
+            </SheetContent>
+          </Sheet>
+        )}
       </div>
     </div>
   );
