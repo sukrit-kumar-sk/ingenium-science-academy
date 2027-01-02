@@ -2,10 +2,12 @@
 
 Web platform for **Ingenium Science Academy**, a free virtual science summer camp running **Monday July 12 – Friday July 23, 2027** (10 weekdays: Week 1 *Discover*, Week 2 *Apply*).
 
-The platform supports three roles:
-- **Parents:** Create an account, register one or more children with required consents, manage child/contact details, reset child passwords, and download certificates.
-- **Students (Grades K–8):** Log in with a simple username and password, view today's subject and countdown, join live sessions (Google Meet / Google Classroom), submit homework, earn XP and badges, and download a certificate of completion.
-- **Staff:** Approve/waitlist registrations, export division rosters (CSV), manage editable subjects/schedule/sessions/recordings, grade homework, take attendance, post announcements, and configure camp settings without code changes.
+The platform supports three roles (**Google Classroom-first scope, updated 2027-01-01** — all homework, assignments, quizzes, materials, feedback, and recordings live on Google Classroom; the website handles **Attendance**, the **Certificate of Completion**, and **Google Classroom** links plus registration/login/admin):
+- **Parents:** Create an account, register one or more children with required consents, view Google Classroom link/code & attendance, manage child/contact details, reset child passwords, submit feedback, and download the Certificate of Completion.
+- **Students (Grades K–8):** Log in with a simple username and password, view today's subject and countdown, jump straight into **Google Classroom** and live Google Meet sessions, track **Attendance**, and download their **Certificate of Completion** when eligible.
+- **Staff:** Approve/waitlist registrations, export division rosters (CSV) for Google Classroom invites, manage editable subjects/schedule/sessions & Classroom/Meet links, take **Attendance**, post announcements, review feedback/messages, and configure camp settings without code changes.
+
+> **Database note:** No tables were dropped for the Google Classroom-first pivot (`assignments`, `submissions`, and `badges_earned` remain dormant in the Postgres schema to avoid breaking changes).
 
 > Project docs: [`PLAN.md`](./PLAN.md) (source of truth) · [`DESIGN.md`](./DESIGN.md) (visual spec) · [`TASKS.md`](./TASKS.md) (job breakdown) · [`PROGRESS.md`](./PROGRESS.md) (live tracker) · [`agents.md`](./agents.md) (build rules)
 
@@ -186,5 +188,5 @@ Because this platform serves minors (grades K–8):
 - Every Supabase table enforces **Row Level Security (RLS)**.
 - Parental consent is recorded with a timestamp before student accounts are activated.
 - Google Meet, Google Classroom, and recording links are never exposed on public pages and are only returned to logged-in, staff-approved students.
-- Homework uploads are stored in private buckets accessed via signed URLs.
+- Homework, assignments, quizzes, materials, feedback, and recordings live in **Google Classroom** (the legacy private `homework-uploads` storage bucket remains secured with signed URLs and zero breaking schema drops).
 - Camp-specific values (dates, divisions, subjects, teachers, session times, links, capacity) live in the database/settings rather than being hard-coded.

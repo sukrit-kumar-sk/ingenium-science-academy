@@ -149,8 +149,9 @@ async function ContactContent() {
                   </h3>
                 </div>
                 <p className="text-sm leading-relaxed text-ink-300">
-                  Our FAQ covers Google account options, session recordings,
-                  time zones, and division recommendations in detail.
+                  Our FAQ covers Google Classroom, optional Google accounts,
+                  session recordings, time zones, and division recommendations
+                  in detail.
                 </p>
                 <div className="flex flex-wrap gap-2.5">
                   <Button

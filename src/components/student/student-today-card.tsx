@@ -5,13 +5,11 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   Award,
-  BookOpen,
   CheckCircle2,
   Circle,
   ExternalLink,
   GraduationCap,
   Rocket,
-  Sparkles,
   Video,
 } from "lucide-react";
 import { FlipCountdown } from "@/components/marketing/flip-countdown";
@@ -32,14 +30,16 @@ const GET_READY_ITEMS = [
     detail: "Make sure you can hear your teacher loud and clear!",
   },
   {
-    id: "bookmark",
-    label: "Bookmark Mission Control",
-    detail: "One click brings you straight to your Join Class button.",
+    id: "classroom",
+    label: "Open Google Classroom",
+    detail:
+      "Homework, quizzes, class materials, and recordings are all posted there!",
   },
   {
-    id: "classroom",
-    label: "Ask a parent about Google Classroom",
-    detail: "Optional — you can also join straight from this dashboard!",
+    id: "bookmark",
+    label: "Bookmark Mission Control",
+    detail:
+      "One click brings you to Join Class, Attendance, and your Certificate.",
   },
 ] as const;
 
@@ -47,8 +47,10 @@ export interface StudentTodayCardProps {
   phaseState: StudentPhaseState;
   timezone: string;
   classroomLink: string | null;
-  earnedBadgesCount: number;
-  totalBadgesCount: number;
+  classroomCode?: string | null;
+  attendedCount: number;
+  totalSessions: number;
+  certificateEligible: boolean;
   isPreview: boolean;
 }
 
@@ -82,16 +84,17 @@ function SubjectArtwork({ session }: { session: StudentSessionScheduleItem }) {
 }
 
 /**
- * Giant kid-first Today Card (DESIGN.md §9.7):
- * The unmistakable centerpiece of `/student` — handles all 5 camp states:
- * `live_now`, `between_sessions`, `before_camp`, `weekend`, and `after_camp`.
+ * Giant kid-first Today Card:
+ * Handles all 5 camp states with giant Open Google Classroom & Join Class buttons.
  */
 export function StudentTodayCard({
   phaseState,
   timezone,
   classroomLink,
-  earnedBadgesCount,
-  totalBadgesCount,
+  classroomCode,
+  attendedCount,
+  totalSessions,
+  certificateEligible,
   isPreview,
 }: StudentTodayCardProps) {
   const [checkedIds, setCheckedIds] = useState<string[]>([]);
@@ -140,14 +143,14 @@ export function StudentTodayCard({
     if (!href || href.startsWith("#preview-")) {
       e.preventDefault();
       toast.info(
-        `Preview Mode: Your real ${label} link unlocks automatically once camp staff configure Supabase!`
+        `Preview Mode: Your real ${label} link unlocks automatically once camp staff share it!`
       );
     }
   };
 
   const { phase, activeSession, nextSession, countdownTargetIso } = phaseState;
 
-  // 1. BEFORE CAMP: Countdown + interactive Get Ready Checklist
+  // 1. BEFORE CAMP: Countdown + interactive Get Ready Checklist + Classroom CTA
   if (phase === "before_camp") {
     return (
       <FeaturedCard className="p-6 sm:p-8">
@@ -157,7 +160,7 @@ export function StudentTodayCard({
           </StatusBadge>
           {nextSession && (
             <span className="text-base font-medium text-cyan-400">
-              First Mission: Day 1 · {nextSession.subjectTitle}
+              First Class: Day 1 · {nextSession.subjectTitle}
             </span>
           )}
         </div>
@@ -166,8 +169,7 @@ export function StudentTodayCard({
           Camp starts <span className="text-gold-gradient">soon!</span>
         </h2>
         <p className="mt-2 max-w-prose text-[18px] leading-relaxed text-ink-300">
-          Get your space gear ready! Check off these 3 quick steps before Day 1
-          launches.
+          Get ready for science! Check off these 3 easy steps before Day 1.
         </p>
 
         {countdownTargetIso && (
@@ -177,6 +179,45 @@ export function StudentTodayCard({
             className="mt-6"
           />
         )}
+
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <Button
+            variant="primary"
+            size="student"
+            leadingIcon={
+              <GraduationCap className="size-6" aria-hidden="true" />
+            }
+            trailingIcon={
+              <ExternalLink className="size-5" aria-hidden="true" />
+            }
+            className="min-h-[60px] text-[20px] shadow-glow-gold"
+            asChild
+          >
+            <a
+              href={classroomLink ?? "#preview-classroom"}
+              target={
+                classroomLink && !classroomLink.startsWith("#")
+                  ? "_blank"
+                  : undefined
+              }
+              rel={
+                classroomLink && !classroomLink.startsWith("#")
+                  ? "noopener noreferrer"
+                  : undefined
+              }
+              onClick={(e) =>
+                handleLinkClick(e, classroomLink, "Google Classroom")
+              }
+            >
+              Open Google Classroom
+            </a>
+          </Button>
+          {classroomCode && (
+            <span className="rounded-xl border border-gold-500/35 bg-space-900/75 px-4 py-3 font-mono text-base font-bold text-gold-400">
+              Code: {classroomCode}
+            </span>
+          )}
+        </div>
 
         <div className="mt-7">
           <h3 className="font-heading text-xl font-semibold text-ink-50">
@@ -226,19 +267,18 @@ export function StudentTodayCard({
     );
   }
 
-  // 2. AFTER CAMP: Mission Complete Celebration!
+  // 2. AFTER CAMP: Camp Complete Celebration!
   if (phase === "after_camp") {
-    const badgesHref = isPreview
+    const certHref = isPreview
       ? "/student/badges?preview=1"
       : "/student/badges";
+    const downloadHref = isPreview
+      ? "/api/certificate/preview?preview=1"
+      : "/api/certificate/me";
     return (
       <FeaturedCard className="p-6 text-center sm:p-10">
         <div className="mx-auto mb-4 inline-flex size-20 items-center justify-center rounded-3xl border border-gold-500/45 bg-gold-500/15 text-gold-400 shadow-glow-gold">
-          <GraduationCap
-            className="size-10"
-            strokeWidth={1.75}
-            aria-hidden="true"
-          />
+          <Award className="size-10" strokeWidth={1.75} aria-hidden="true" />
         </div>
 
         <div className="flex justify-center">
@@ -248,47 +288,44 @@ export function StudentTodayCard({
         </div>
 
         <h2 className="type-h1 mt-4 text-ink-50">
-          Mission <span className="text-gold-gradient">Complete!</span>
+          Great Job, <span className="text-gold-gradient">Scientist!</span>
         </h2>
         <p className="mx-auto mt-3 max-w-xl text-[18px] leading-relaxed text-ink-300">
-          Amazing work, scientist! You explored 10 awesome science missions and
-          earned{" "}
+          You attended{" "}
           <strong className="text-gold-400">
-            {earnedBadgesCount} of {totalBadgesCount}
+            {attendedCount} of {totalSessions}
           </strong>{" "}
-          badges.
+          live science classes!
         </p>
 
         <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
-          <Button
-            variant="primary"
-            size="student"
-            leadingIcon={<Award className="size-6" aria-hidden="true" />}
-            trailingIcon={
-              <ExternalLink className="size-5" aria-hidden="true" />
-            }
-            asChild
-          >
-            <a
-              href={
-                isPreview
-                  ? "/api/certificate/preview?preview=1"
-                  : "/api/certificate/me"
+          {(certificateEligible || isPreview) && (
+            <Button
+              variant="primary"
+              size="student"
+              leadingIcon={<Award className="size-6" aria-hidden="true" />}
+              trailingIcon={
+                <ExternalLink className="size-5" aria-hidden="true" />
               }
-              target="_blank"
-              rel="noopener noreferrer"
+              className="min-h-[60px] text-[20px]"
+              asChild
             >
-              Download Certificate (PDF)
-            </a>
-          </Button>
+              <a href={downloadHref} target="_blank" rel="noopener noreferrer">
+                Download Certificate (PDF)
+              </a>
+            </Button>
+          )}
 
           <Button
             variant="secondary"
             size="student"
-            leadingIcon={<Sparkles className="size-5" aria-hidden="true" />}
+            leadingIcon={
+              <GraduationCap className="size-5" aria-hidden="true" />
+            }
+            className="min-h-[56px] text-[18px]"
             asChild
           >
-            <Link href={badgesHref}>View My Badges</Link>
+            <Link href={certHref}>View Certificate &amp; Attendance</Link>
           </Button>
         </div>
       </FeaturedCard>
@@ -304,15 +341,15 @@ export function StudentTodayCard({
 
           <div className="min-w-0 flex-1">
             <StatusBadge variant="gold" dot>
-              Weekend Recharge · Week 1 Complete!
+              Weekend Break · Week 1 Done!
             </StatusBadge>
             <h2 className="type-h1 mt-3 text-ink-50">
               Week 2: <span className="text-gold-gradient">Apply</span> Starts
               Monday!
             </h2>
             <p className="mt-2.5 text-[18px] leading-relaxed text-ink-300">
-              Awesome job finishing Week 1! Rest up this weekend — on Monday we
-              launch into{" "}
+              Awesome job finishing Week 1! Visit Google Classroom anytime to
+              catch up on recordings or homework — Monday we start{" "}
               <strong className="text-ink-50">
                 {nextSession?.subjectTitle ?? "Week 2"}
               </strong>
@@ -326,13 +363,47 @@ export function StudentTodayCard({
                 className="mt-5"
               />
             )}
+
+            <div className="mt-5">
+              <Button
+                variant="primary"
+                size="student"
+                leadingIcon={
+                  <GraduationCap className="size-6" aria-hidden="true" />
+                }
+                trailingIcon={
+                  <ExternalLink className="size-5" aria-hidden="true" />
+                }
+                className="min-h-[56px] text-[18px]"
+                asChild
+              >
+                <a
+                  href={classroomLink ?? "#preview-classroom"}
+                  target={
+                    classroomLink && !classroomLink.startsWith("#")
+                      ? "_blank"
+                      : undefined
+                  }
+                  rel={
+                    classroomLink && !classroomLink.startsWith("#")
+                      ? "noopener noreferrer"
+                      : undefined
+                  }
+                  onClick={(e) =>
+                    handleLinkClick(e, classroomLink, "Google Classroom")
+                  }
+                >
+                  Open Google Classroom
+                </a>
+              </Button>
+            </div>
           </div>
         </div>
       </FeaturedCard>
     );
   }
 
-  // 4. LIVE NOW & BETWEEN SESSIONS (Flagship Giant JOIN CLASS card!)
+  // 4. LIVE NOW & BETWEEN SESSIONS (Giant Classroom + Meet CTA Card!)
   const session = activeSession ?? nextSession;
   const isLive = phase === "live_now";
   const meetHref = session?.meetLink ?? null;
@@ -362,7 +433,7 @@ export function StudentTodayCard({
           </div>
 
           <h2 className="type-h1 mt-3 text-ink-50">
-            {session?.subjectTitle ?? "Today's Science Mission"}
+            {session?.subjectTitle ?? "Today's Science Class"}
           </h2>
 
           {session && (
@@ -395,39 +466,18 @@ export function StudentTodayCard({
             />
           )}
 
-          {/* GIANT Kid-First Action Buttons (>= 56px tall, 20px text!) */}
+          {/* GIANT Kid-First Action Buttons (>= 56px–60px tall, 18px–20px text) */}
           <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-center">
             <Button
               variant="primary"
               size="student"
-              leadingIcon={<Video className="size-6" aria-hidden="true" />}
+              leadingIcon={
+                <GraduationCap className="size-6" aria-hidden="true" />
+              }
               trailingIcon={
                 <ExternalLink className="size-5" aria-hidden="true" />
               }
-              className="min-h-[60px] w-full text-[20px] shadow-glow-gold sm:w-auto sm:min-w-[240px]"
-              asChild
-            >
-              <a
-                href={meetHref ?? "#preview-meet"}
-                target={
-                  meetHref && !meetHref.startsWith("#") ? "_blank" : undefined
-                }
-                rel={
-                  meetHref && !meetHref.startsWith("#")
-                    ? "noopener noreferrer"
-                    : undefined
-                }
-                onClick={(e) => handleLinkClick(e, meetHref, "Google Meet")}
-              >
-                {isLive ? "JOIN CLASS NOW" : "JOIN CLASS"}
-              </a>
-            </Button>
-
-            <Button
-              variant="secondary"
-              size="student"
-              leadingIcon={<BookOpen className="size-5" aria-hidden="true" />}
-              className="min-h-[56px] w-full text-[18px] sm:w-auto"
+              className="min-h-[60px] w-full text-[20px] shadow-glow-gold sm:w-auto sm:min-w-[260px]"
               asChild
             >
               <a
@@ -451,6 +501,32 @@ export function StudentTodayCard({
                 Open Google Classroom
               </a>
             </Button>
+
+            <Button
+              variant="secondary"
+              size="student"
+              leadingIcon={<Video className="size-6" aria-hidden="true" />}
+              trailingIcon={
+                <ExternalLink className="size-5" aria-hidden="true" />
+              }
+              className="min-h-[60px] w-full text-[18px] sm:w-auto"
+              asChild
+            >
+              <a
+                href={meetHref ?? "#preview-meet"}
+                target={
+                  meetHref && !meetHref.startsWith("#") ? "_blank" : undefined
+                }
+                rel={
+                  meetHref && !meetHref.startsWith("#")
+                    ? "noopener noreferrer"
+                    : undefined
+                }
+                onClick={(e) => handleLinkClick(e, meetHref, "Google Meet")}
+              >
+                {isLive ? "Join Class (Meet) NOW" : "Join Class (Meet)"}
+              </a>
+            </Button>
           </div>
 
           {!isLive && (
@@ -460,8 +536,8 @@ export function StudentTodayCard({
                 aria-hidden="true"
               />
               <span>
-                Ready, scientist? Click Join Class a few minutes before start
-                time!
+                Homework, quizzes, materials, and recordings are all on Google
+                Classroom!
               </span>
             </p>
           )}

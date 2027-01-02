@@ -1,31 +1,22 @@
 "use client";
 
-import { useState, useTransition, type ComponentType } from "react";
+import { useState, useTransition } from "react";
 import {
-  Atom,
   Award,
-  BookOpenCheck,
-  Bot,
   CalendarCheck,
+  Check,
   CheckCircle2,
-  Clock,
-  Dna,
+  Circle,
+  Copy,
   Download,
+  ExternalLink,
   Eye,
   EyeOff,
-  FileText,
-  FlaskConical,
-  HeartPulse,
+  GraduationCap,
   KeyRound,
-  Leaf,
   Lock,
-  Magnet,
-  Mountain,
-  Rocket,
   Save,
   ShieldCheck,
-  Sparkles,
-  Telescope,
   UserCog,
 } from "lucide-react";
 import {
@@ -36,67 +27,40 @@ import {
   Input,
   ProgressBar,
   StatusBadge,
-  SubjectBadge,
   Tabs,
   TabsContent,
   TabsList,
   TabsTrigger,
   Textarea,
-  XpLevelBadge,
   toast,
 } from "@/components/ui";
 import {
   parentResetChildPasswordAction,
   parentUpdateChildInfoAction,
-  type ParentChildHomeworkItem,
   type ParentChildOverview,
 } from "@/lib/parent";
+import { formatDayShort } from "@/lib/time";
 import {
   parentResetChildPasswordSchema,
   parentUpdateChildInfoSchema,
 } from "@/lib/validation";
+import { cn } from "@/lib/utils";
 
 export interface ChildDetailTabsProps {
   child: ParentChildOverview;
   certificateMinAttendance: number;
+  isPreview?: boolean;
   onChildUpdated: (updated: ParentChildOverview) => void;
-}
-
-const SUBJECT_ICON_MAP: Record<
-  string,
-  ComponentType<{ className?: string; strokeWidth?: number }>
-> = {
-  Dna,
-  FlaskConical,
-  Magnet,
-  Mountain,
-  Telescope,
-  HeartPulse,
-  Atom,
-  Bot,
-  Leaf,
-  Rocket,
-};
-
-function getHomeworkStatusMeta(status: ParentChildHomeworkItem["status"]) {
-  switch (status) {
-    case "reviewed":
-      return { variant: "approved" as const, label: "Reviewed" };
-    case "submitted":
-      return { variant: "info" as const, label: "Submitted" };
-    case "draft":
-      return { variant: "pending" as const, label: "In Progress" };
-    default:
-      return { variant: "neutral" as const, label: "Not Started" };
-  }
 }
 
 export function ChildDetailTabs({
   child,
   certificateMinAttendance,
+  isPreview = false,
   onChildUpdated,
 }: ChildDetailTabsProps) {
   const [activeTab, setActiveTab] = useState("overview");
+  const [copiedCode, setCopiedCode] = useState(false);
 
   // Info & Contacts state
   const [school, setSchool] = useState(child.school ?? "");
@@ -124,12 +88,35 @@ export function ChildDetailTabs({
   >({});
   const [isResettingPassword, startResetPasswordTransition] = useTransition();
 
-  const earnedBadgesCount = child.badges.filter((b) => b.earned).length;
   const attendanceProgressTarget = Math.max(1, certificateMinAttendance);
   const remainingForCertificate = Math.max(
     certificateMinAttendance - child.attendanceCount,
     0
   );
+  const certificateHref = isPreview
+    ? "/api/certificate/preview?preview=1"
+    : `/api/certificate/${child.id}`;
+
+  const handleCopyCode = async () => {
+    if (!child.classroomCode) return;
+    try {
+      await navigator.clipboard.writeText(child.classroomCode);
+      setCopiedCode(true);
+      toast.success(`Copied Classroom code ${child.classroomCode}`);
+      window.setTimeout(() => setCopiedCode(false), 2500);
+    } catch {
+      toast.error("Couldn't copy automatically — select the code to copy.");
+    }
+  };
+
+  const handleClassroomLinkClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!child.classroomLink || child.classroomLink.startsWith("#preview-")) {
+      e.preventDefault();
+      toast.info(
+        "Preview Mode: Real Google Classroom links appear here once configured by camp staff."
+      );
+    }
+  };
 
   const handleSaveInfo = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -246,7 +233,10 @@ export function ChildDetailTabs({
           </p>
         </div>
 
-        <XpLevelBadge xp={child.totalXp} showXp />
+        <StatusBadge variant={child.certificateUnlocked ? "approved" : "gold"}>
+          <CalendarCheck className="size-3.5" aria-hidden="true" />
+          {child.attendanceCount} / {child.totalSessions} sessions attended
+        </StatusBadge>
       </div>
 
       {/* 4 Per-Child Tabs */}
@@ -256,8 +246,12 @@ export function ChildDetailTabs({
           className="w-full sm:w-auto"
         >
           <TabsTrigger value="overview">
-            <BookOpenCheck className="size-4" aria-hidden="true" />
-            <span>Overview</span>
+            <CalendarCheck className="size-4" aria-hidden="true" />
+            <span>Attendance &amp; Classroom</span>
+          </TabsTrigger>
+          <TabsTrigger value="certificate">
+            <Award className="size-4" aria-hidden="true" />
+            <span>Certificate</span>
           </TabsTrigger>
           <TabsTrigger value="info">
             <UserCog className="size-4" aria-hidden="true" />
@@ -267,138 +261,256 @@ export function ChildDetailTabs({
             <KeyRound className="size-4" aria-hidden="true" />
             <span>Password</span>
           </TabsTrigger>
-          <TabsTrigger value="certificate">
-            <Award className="size-4" aria-hidden="true" />
-            <span>Certificate</span>
-          </TabsTrigger>
         </TabsList>
 
-        {/* Tab 1: Overview */}
+        {/* Tab 1: Attendance & Google Classroom */}
         <TabsContent value="overview" className="mt-6 space-y-6">
-          {/* Progress bars */}
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl border border-white/8 bg-space-900/60 p-4">
-              <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink-50">
+          {/* Google Classroom Hub Card */}
+          <div className="rounded-2xl border border-cyan-400/25 bg-cyan-400/8 p-5">
+            <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+              <div className="space-y-1.5">
+                <div className="flex items-center gap-2 text-cyan-400">
+                  <GraduationCap className="size-5" aria-hidden="true" />
+                  <h3 className="font-heading text-base font-bold text-ink-50">
+                    Homework, Quizzes &amp; Recordings Are on Google Classroom
+                  </h3>
+                </div>
+                <p className="max-w-xl text-sm leading-relaxed text-ink-300">
+                  All daily assignments, quizzes, class materials, teacher
+                  feedback, and session recordings live inside{" "}
+                  {child.divisionName}&apos;s Google Classroom.
+                </p>
+              </div>
+
+              {child.status === "approved" && child.classroomLink && (
+                <Button
+                  variant="primary"
+                  size="sm"
+                  leadingIcon={
+                    <GraduationCap className="size-4" aria-hidden="true" />
+                  }
+                  trailingIcon={
+                    <ExternalLink className="size-3.5" aria-hidden="true" />
+                  }
+                  className="shrink-0"
+                  asChild
+                >
+                  <a
+                    href={child.classroomLink}
+                    target={
+                      !child.classroomLink.startsWith("#")
+                        ? "_blank"
+                        : undefined
+                    }
+                    rel={
+                      !child.classroomLink.startsWith("#")
+                        ? "noopener noreferrer"
+                        : undefined
+                    }
+                    onClick={handleClassroomLinkClick}
+                  >
+                    Open Google Classroom
+                  </a>
+                </Button>
+              )}
+            </div>
+
+            {child.status === "approved" ? (
+              child.classroomCode ? (
+                <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-gold-500/30 bg-space-900/75 px-4 py-3">
+                  <div>
+                    <p className="text-[11px] font-semibold tracking-wider text-ink-300 uppercase">
+                      Division Classroom Join Code
+                    </p>
+                    <p className="font-mono text-base font-bold tracking-wider text-gold-400">
+                      {child.classroomCode}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={handleCopyCode}
+                    leadingIcon={
+                      copiedCode ? (
+                        <Check className="size-3.5" aria-hidden="true" />
+                      ) : (
+                        <Copy className="size-3.5" aria-hidden="true" />
+                      )
+                    }
+                  >
+                    {copiedCode ? "Copied" : "Copy Code"}
+                  </Button>
+                </div>
+              ) : (
+                <p className="mt-3 text-xs text-ink-300">
+                  Camp staff will post your division&apos;s Google Classroom
+                  link and join code before Day 1.
+                </p>
+              )
+            ) : (
+              <p className="mt-3 rounded-xl border border-white/10 bg-space-900/60 px-3.5 py-2.5 text-xs text-ink-300">
+                Google Classroom access unlocks automatically once camp staff
+                approve {child.firstName}&apos;s registration.
+              </p>
+            )}
+          </div>
+
+          {/* Attendance Progress Bar */}
+          <div className="rounded-2xl border border-white/8 bg-space-900/60 p-5">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2 text-sm font-semibold text-ink-50">
                 <CalendarCheck
                   className="size-4 text-cyan-400"
                   aria-hidden="true"
                 />
                 <span>Live Session Attendance</span>
               </div>
-              <ProgressBar
-                value={child.attendanceCount}
-                max={Math.max(1, child.totalSessions)}
-                tone="cyan"
-                label="Sessions attended"
-                valueLabel={`${child.attendanceCount} / ${child.totalSessions}`}
-              />
-            </div>
-
-            <div className="rounded-2xl border border-white/8 bg-space-900/60 p-4">
-              <div className="mb-3 flex items-center gap-2 text-sm font-semibold text-ink-50">
-                <FileText className="size-4 text-gold-400" aria-hidden="true" />
-                <span>Mission Homework</span>
-              </div>
-              <ProgressBar
-                value={child.homeworkSubmittedCount}
-                max={Math.max(1, child.totalAssignments)}
-                tone="gold"
-                label="Missions submitted"
-                valueLabel={`${child.homeworkSubmittedCount} / ${child.totalAssignments}`}
-              />
-            </div>
-          </div>
-
-          {/* Homework & Feedback List */}
-          <div className="space-y-3">
-            <h3 className="font-heading text-base font-semibold text-ink-50">
-              Homework &amp; Instructor Feedback
-            </h3>
-            {child.homework.length === 0 ? (
-              <div className="rounded-2xl border border-white/8 bg-space-900/50 p-5 text-sm text-ink-300">
-                {child.status === "approved"
-                  ? "No homework missions have been posted yet. Check back once camp kicks off!"
-                  : "Homework missions unlock after staff approve this registration."}
-              </div>
-            ) : (
-              <div className="space-y-2.5">
-                {child.homework.map((item) => {
-                  const statusMeta = getHomeworkStatusMeta(item.status);
-                  return (
-                    <div
-                      key={item.assignmentId}
-                      className="rounded-xl border border-white/8 bg-space-900/60 p-4"
-                    >
-                      <div className="flex flex-wrap items-start justify-between gap-2">
-                        <div className="space-y-0.5">
-                          <p
-                            className="text-[11px] font-semibold tracking-wider uppercase"
-                            style={{ color: item.accentColor }}
-                          >
-                            Day {item.dayNumber} · {item.subjectTitle}
-                          </p>
-                          <p className="font-heading text-sm font-semibold text-ink-50">
-                            {item.title}
-                          </p>
-                        </div>
-                        <div className="flex items-center gap-2">
-                          {item.score !== null && (
-                            <span className="rounded-full border border-gold-500/30 bg-gold-500/12 px-2.5 py-0.5 text-xs font-semibold text-gold-400">
-                              {item.score}/10
-                            </span>
-                          )}
-                          <StatusBadge variant={statusMeta.variant}>
-                            {statusMeta.label}
-                          </StatusBadge>
-                        </div>
-                      </div>
-                      {item.feedback && (
-                        <p className="mt-2.5 rounded-lg border border-cyan-400/15 bg-space-800/75 px-3 py-2 text-xs leading-relaxed text-ink-300">
-                          <strong className="text-cyan-400">
-                            Instructor feedback:{" "}
-                          </strong>
-                          {item.feedback}
-                        </p>
-                      )}
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
-
-          {/* Hexagonal Badges Preview */}
-          <div className="space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h3 className="font-heading text-base font-semibold text-ink-50">
-                Earned Badges ({earnedBadgesCount} of {child.badges.length})
-              </h3>
               <span className="text-xs text-ink-300">
-                Awarded automatically for participation &amp; missions
+                Goal: {certificateMinAttendance} of {child.totalSessions} for
+                Certificate
               </span>
             </div>
+            <ProgressBar
+              value={child.attendanceCount}
+              max={Math.max(1, child.totalSessions)}
+              tone={child.certificateUnlocked ? "success" : "cyan"}
+              label="Sessions attended"
+              valueLabel={`${child.attendanceCount} / ${child.totalSessions}`}
+            />
+          </div>
 
-            <div className="grid grid-cols-2 gap-4 rounded-2xl border border-white/8 bg-space-900/50 p-4 sm:grid-cols-5">
-              {child.badges.map((badge) => {
-                const Icon = SUBJECT_ICON_MAP[badge.iconName] ?? Sparkles;
-                return (
-                  <SubjectBadge
-                    key={badge.badgeKey}
-                    label={badge.label}
-                    accentColor={badge.accentColor}
-                    earned={badge.earned}
-                    earnedDate={badge.earnedAt ?? undefined}
-                    unlockHint={badge.unlockHint}
-                    size="sm"
-                    icon={<Icon strokeWidth={1.75} />}
-                  />
-                );
-              })}
+          {/* 10-Day Attendance Breakdown */}
+          <div className="space-y-3">
+            <h3 className="font-heading text-base font-semibold text-ink-50">
+              10-Day Attendance Log
+            </h3>
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+              {child.attendanceDays.map((day) => (
+                <div
+                  key={day.dayNumber}
+                  className={cn(
+                    "flex flex-col gap-1.5 rounded-xl border p-3",
+                    day.attended
+                      ? "border-success/35 bg-success/10"
+                      : "border-white/8 bg-space-900/55"
+                  )}
+                >
+                  <div className="flex items-center justify-between gap-1">
+                    <span className="text-[11px] font-semibold text-cyan-400">
+                      Day {day.dayNumber}
+                    </span>
+                    {day.attended ? (
+                      <CheckCircle2
+                        className="size-4 text-success"
+                        aria-hidden="true"
+                      />
+                    ) : (
+                      <Circle
+                        className="size-4 text-space-600"
+                        aria-hidden="true"
+                      />
+                    )}
+                  </div>
+                  <p className="truncate text-xs font-semibold text-ink-50">
+                    {day.subjectTitle}
+                  </p>
+                  <p className="text-[11px] text-ink-300">
+                    {day.attended ? "Attended" : formatDayShort(day.date)}
+                  </p>
+                </div>
+              ))}
             </div>
           </div>
         </TabsContent>
 
-        {/* Tab 2: Info & Contacts */}
+        {/* Tab 2: Certificate */}
+        <TabsContent value="certificate" className="mt-6">
+          <div className="rounded-2xl border border-white/10 bg-space-900/65 p-6">
+            <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex items-start gap-4">
+                <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-gold-500/35 bg-gold-500/12 text-gold-400">
+                  {child.certificateUnlocked ? (
+                    <CheckCircle2 className="size-7" aria-hidden="true" />
+                  ) : (
+                    <Lock className="size-7" aria-hidden="true" />
+                  )}
+                </div>
+                <div className="space-y-1.5">
+                  <StatusBadge
+                    variant={child.certificateUnlocked ? "approved" : "pending"}
+                  >
+                    {child.certificateUnlocked
+                      ? "Ready to Download"
+                      : "In Progress"}
+                  </StatusBadge>
+                  <h3 className="font-heading text-xl font-bold text-ink-50">
+                    Certificate of Completion
+                  </h3>
+                  <p className="max-w-lg text-sm leading-relaxed text-ink-300">
+                    {child.certificateUnlocked
+                      ? `${child.firstName} has met the attendance goal (${child.attendanceCount}/${certificateMinAttendance} sessions)! Download the personalized PDF certificate below.`
+                      : `${child.attendanceCount} of ${certificateMinAttendance} sessions attended — ${remainingForCertificate} more ${
+                          remainingForCertificate === 1 ? "session" : "sessions"
+                        } to unlock ${child.firstName}'s personalized PDF certificate.`}
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-5">
+              <ProgressBar
+                value={Math.min(
+                  child.attendanceCount,
+                  attendanceProgressTarget
+                )}
+                max={attendanceProgressTarget}
+                tone={child.certificateUnlocked ? "success" : "gold"}
+                label="Certificate attendance goal"
+                valueLabel={`${child.attendanceCount} of ${certificateMinAttendance} sessions`}
+              />
+            </div>
+
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/8 pt-5">
+              <span className="text-xs text-ink-300">
+                Earned solely through live session attendance (
+                {certificateMinAttendance}+ of {child.totalSessions} days).
+              </span>
+              {child.certificateUnlocked || isPreview ? (
+                <Button
+                  variant="primary"
+                  size="md"
+                  leadingIcon={
+                    <Download className="size-4" aria-hidden="true" />
+                  }
+                  asChild
+                >
+                  <a
+                    href={certificateHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {child.certificateUnlocked
+                      ? "Download Certificate (PDF)"
+                      : "Preview Sample PDF"}
+                  </a>
+                </Button>
+              ) : (
+                <Button
+                  type="button"
+                  variant="secondary"
+                  size="md"
+                  disabled
+                  leadingIcon={<Lock className="size-4" aria-hidden="true" />}
+                >
+                  Unlocks at {certificateMinAttendance} Sessions
+                </Button>
+              )}
+            </div>
+          </div>
+        </TabsContent>
+
+        {/* Tab 3: Info & Contacts */}
         <TabsContent value="info" className="mt-6">
           <form onSubmit={handleSaveInfo} noValidate className="space-y-5">
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -489,7 +601,7 @@ export function ChildDetailTabs({
                 checked={photoConsent}
                 onCheckedChange={(checked) => setPhotoConsent(checked === true)}
                 label="Photo & recording consent"
-                description="Allow my child to appear on camera in recorded sessions shared privately with approved students. Leaving this off is completely fine—students may participate with cameras off."
+                description="Allow my child to appear on camera in recorded sessions shared privately on Google Classroom. Leaving this off is completely fine—students may participate with cameras off."
               />
             </div>
 
@@ -514,7 +626,7 @@ export function ChildDetailTabs({
           </form>
         </TabsContent>
 
-        {/* Tab 3: Password Reset */}
+        {/* Tab 4: Password Reset */}
         <TabsContent value="password" className="mt-6">
           <form
             onSubmit={handleResetPassword}
@@ -613,69 +725,6 @@ export function ChildDetailTabs({
               Update Student Password
             </Button>
           </form>
-        </TabsContent>
-
-        {/* Tab 4: Certificate */}
-        <TabsContent value="certificate" className="mt-6">
-          <div className="rounded-2xl border border-white/10 bg-space-900/65 p-6">
-            <div className="flex flex-col items-start gap-5 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex items-start gap-4">
-                <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-gold-500/35 bg-gold-500/12 text-gold-400">
-                  {child.certificateUnlocked ? (
-                    <CheckCircle2 className="size-7" aria-hidden="true" />
-                  ) : (
-                    <Lock className="size-7" aria-hidden="true" />
-                  )}
-                </div>
-                <div className="space-y-1.5">
-                  <StatusBadge
-                    variant={child.certificateUnlocked ? "approved" : "pending"}
-                  >
-                    {child.certificateUnlocked ? "Criteria Met" : "In Progress"}
-                  </StatusBadge>
-                  <h3 className="font-heading text-xl font-bold text-ink-50">
-                    Certificate of Completion
-                  </h3>
-                  <p className="max-w-lg text-sm leading-relaxed text-ink-300">
-                    {child.certificateUnlocked
-                      ? `${child.firstName} has met the attendance goal (${child.attendanceCount}/${certificateMinAttendance} sessions)!`
-                      : `${child.attendanceCount} of ${certificateMinAttendance} sessions attended — ${remainingForCertificate} more ${
-                          remainingForCertificate === 1 ? "session" : "sessions"
-                        } to unlock ${child.firstName}'s personalized certificate.`}
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-5">
-              <ProgressBar
-                value={Math.min(
-                  child.attendanceCount,
-                  attendanceProgressTarget
-                )}
-                max={attendanceProgressTarget}
-                tone={child.certificateUnlocked ? "success" : "gold"}
-                label="Certificate attendance goal"
-                valueLabel={`${child.attendanceCount} of ${certificateMinAttendance} sessions`}
-              />
-            </div>
-
-            <div className="mt-6 flex flex-wrap items-center justify-between gap-3 border-t border-white/8 pt-5">
-              <span className="inline-flex items-center gap-1.5 text-xs text-ink-300">
-                <Clock className="size-4 text-cyan-400" aria-hidden="true" />
-                Personalized PDF certificate downloads unlock in Job 12.
-              </span>
-              <Button
-                type="button"
-                variant="primary"
-                size="md"
-                disabled
-                leadingIcon={<Download className="size-4" aria-hidden="true" />}
-              >
-                PDF Download Unlocks in J12
-              </Button>
-            </div>
-          </div>
         </TabsContent>
       </Tabs>
     </GlassCard>

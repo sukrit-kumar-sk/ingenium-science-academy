@@ -1,7 +1,7 @@
 # PROGRESS.md — Ingenium Science Academy Work Tracker
 
-**Current status:** 🟢 ALL JOBS J1–J15 CODE-COMPLETE & VERIFIED (ready for owner launch via `docs/LAUNCH_CHECKLIST.md`)
-**Current phase:** Phase 9 — Launch & Handoff complete (code-ready; owner external launch steps remain)
+**Current status:** 🟢 ALL JOBS J1–J15 + QA FIX PASS & GOOGLE CLASSROOM-FIRST PIVOT VERIFIED (ready for owner launch via `docs/LAUNCH_CHECKLIST.md`)
+**Current phase:** Phase 9 — Launch & Handoff complete (code-ready; owner external DB/Auth/launch steps remain)
 **Last updated:** 2027-01-01
 
 Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
@@ -9,14 +9,14 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 ---
 
 ## Now / Next / Blockers
-- **Now:** **All jobs J1–J15 code-complete & verified!** Production emails (`src/lib/email/*`, `email_logs`, cron), security headers/CSP, `docs/STAFF_GUIDE.md`, and `docs/LAUNCH_CHECKLIST.md` are all in place and green (`db:verify` 25/25, `build` 47/47, zero secret leaks across 71 static chunks).
-- **Next:** Owner executes final deployment steps in `docs/LAUNCH_CHECKLIST.md` (push GitHub, apply Supabase migrations + seed + `bootstrap-first-staff.sql`, verify Resend domain, set Vercel env vars + `CRON_SECRET`, run live Playwright E2E + Lighthouse, and remove/protect `/dev/styleguide`).
+- **Now:** **QA Fix Pass (`QA_TEST_REPORT.md`) + Google Classroom-first Product Scope Pivot (2027-01-01) COMPLETE & VERIFIED!** All homework, assignments, quizzes, materials, feedback, and recordings live on **Google Classroom**; the website handles **Attendance**, the **Certificate of Completion**, and **Google Classroom** links (plus registration/login/admin). Zero breaking DB table drops. `format:check`, `lint`, `typecheck`, `db:verify` (25/25), and `build` (47/47) all passed. **16 QA items `[FIXED]`, 3 `[OWNER ACTION]` (`BUG-01`–`BUG-03`).**
+- **Next:** Owner executes remaining deployment steps in `docs/LAUNCH_CHECKLIST.md` — push `bootstrap-first-staff.sql` after creating first account, set Vercel env vars, and run live authenticated Playwright E2E + Lighthouse. (Remote Supabase migrations + `seed.sql` are now live; Resend & camp-reminder cron removed.)
 - **Blockers / needed from owner (external accounts & approvals):**
   - **Code of Conduct approval:** Review & approve draft `docs/CODE_OF_CONDUCT.md` before registration opens.
   - **GitHub:** Create remote repository and push local repo (`git remote add origin ...` + `git push -u origin main`)
   - **Supabase:** Create free Supabase account & project, install Supabase CLI + start Docker Desktop, run `supabase init` & `supabase start` (local dev) and `supabase link` (remote project)
   - **Vercel:** Create Vercel account, connect GitHub repo (enable branch preview deploys), add the 5 env vars from `.env.example`, and verify the live `*.vercel.app` URL
-  - **Resend:** Create free Resend account (for emails) — needed by Phase 8 (J13)
+  - *(Resend removed 2027-01-01 — Supabase Auth handles signup/password-reset emails; camp reminders live in Google Classroom)*
 
 ---
 
@@ -115,6 +115,8 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 | 2027-01-01 | J11/J12 swarm (`scaffold` + `visuals` + `marketing-pages` + `visual-qa` + `verifier` + `infra`) | Completed and verified Jobs 11 & 12 (Homework System + Attendance, Badges, XP & Certificate PDF): Zod schemas, private `homework-uploads` signed-URL route (`/api/homework/upload-url`), interactive one-question-at-a-time student mission view (`/student/homework/[day]`), staff Assignments Builder & J/K split-view grading (`/staff/homework`), 10-day Attendance Grid w/ bulk Mark All Present (`/staff/attendance`), idempotent badge/XP engine & reduced-motion-safe confetti celebration, and landscape Certificate PDF (`/api/certificate/[studentId]`). Passed `db:verify` 24/24, `format:check`, `lint`, `typecheck`, `build` (46/46), live `.env.local` auth enforcement (`307` -> `/login`, `401` on API routes), preview PDF `200 application/pdf` (`9,528 bytes`, `%PDF-`), and visual QA 9/9 across 1280/768/375px |
 | 2027-01-01 | J13–J15 swarm (`infra`) | Started J13–J15: created `docs/STAFF_GUIDE.md` and `docs/LAUNCH_CHECKLIST.md`, marked J13/J14/J15 `[~]` in progress in `PROGRESS.md`; standing by for `@verifier` final gate before marking `[x]` and committing checkpoint |
 | 2027-01-01 | J13–J15 swarm (`db-architect` + `scaffold` + `infra` + `verifier`) | Completed and verified **J13 (Emails & Notifications)**, **J14 (Security Hardening & Polish)**, and **J15 (Launch & Handoff Docs)**: `20270101000005_email_log.sql` (`email_logs` staff-only RLS), 6 branded Resend templates (zero passwords, first name only), `sendCampEmail()`, `CRON_SECRET`-protected `/api/cron/camp-reminder` + `vercel.json`, `next.config.ts` security headers/CSP, `homework-manager.tsx` badge contrast fix, `.env.example` & DB types updates, `docs/STAFF_GUIDE.md`, and `docs/LAUNCH_CHECKLIST.md`. Passed `db:verify` 25/25, `format:check`, `lint`, `typecheck`, `build` (47/47), `71/71` static chunk leak scan, all 5 security headers on `/`, cron `401`, and all 10 public routes `200`. **All J1–J15 code complete!** |
+| 2027-01-01 | QA fix & pivot swarm (`docs-sync` + peers) | Started QA fix pass (`QA_TEST_REPORT.md`) and owner-requested **Google Classroom-first scope pivot** (homework, assignments, quizzes, materials, feedback, and recordings live on Google Classroom; website = Attendance, Certificate of Completion, Google Classroom links + registration/login/admin; zero breaking DB drops). Updated `PLAN.md`, `DESIGN.md`, `README.md`, `docs/STAFF_GUIDE.md`, `docs/LAUNCH_CHECKLIST.md`, `supabase/seed.sql`, `src/lib/supabase/seed-fallback.ts`, and `PROGRESS.md`. Awaiting `@verifier` results to finalize `QA_TEST_REPORT.md`. |
+| 2027-01-01 | QA fix & pivot swarm (`backend-auth` + `marketing-ui` + `registration` + `dashboards` + `docs-sync` + `verifier`) | Completed & verified **QA Fix Pass + Google Classroom-first scope pivot**: `format:check`, `lint`, `typecheck`, `db:verify` (25/25), and `build` (47/47) all exited `0`; live route checks & diff audits passed (0 `any`, 0 secrets, 0 PII logs, 0 breaking DB migrations). Finalized `QA_TEST_REPORT.md`: **16 `[FIXED]`** (`BUG-04`–`BUG-18`, `INFO-01`) and **3 `[OWNER ACTION]`** (`BUG-01`–`BUG-03`: remote Supabase migrations/seed not pushed -> `PGRST205`/`PGRST202`, `RESEND_API_KEY` unset). |
 
 ---
 
@@ -139,6 +141,8 @@ Legend: `[ ]` not started · `[~]` in progress · `[x]` done · `[!]` blocked
 | 2026-12-31 | `camp_year` in data model for possible future seasons; English only; AI writes placeholder content |
 | 2026-12-31 | Brand & illustration artwork must be 100% Nano Banana generated (no custom SVG/3D stand-ins); 5 Week 2 subject illustrations deferred until Nano Banana quota resets |
 | 2026-12-31 | Owner selected Logo Concept B (Mission Crest) with stylized "Ingenium Science Academy" wordmark (metallic white-to-gold Space Grotesk + cyan diamond-flanked Inter) |
+| 2027-01-01 | Owner requested removing Resend completely; deleted `src/lib/email/`, `/api/cron/camp-reminder`, `vercel.json` cron, and `resend` dependency. Supabase Auth handles signup/password-reset emails; camp updates live in Google Classroom. |
+| 2027-01-01 | **Google Classroom-first scope pivot (replaces prior decision #7):** All homework, assignments, quizzes, materials, feedback, and session recordings live exclusively on **Google Classroom**. The website handles **Attendance**, the **Certificate of Completion** (attendance-driven, default ≥ 8/10 sessions), and **Google Classroom** links (plus registration, login, and staff admin). Legacy DB tables (`assignments`, `submissions`, `badges_earned`) are retained without breaking drops. |
 
 ## Open Questions
 - Lower Elementary grade range? (default K–2)

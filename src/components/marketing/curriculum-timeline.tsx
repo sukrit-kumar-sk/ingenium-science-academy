@@ -3,7 +3,6 @@
 import { useMemo, useState, type ComponentType } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import Image from "next/image";
-import Link from "next/link";
 import {
   ArrowRight,
   Atom,
@@ -32,8 +31,14 @@ import {
   StatusBadge,
   SubjectPill,
 } from "@/components/ui";
+import { RegistrationCtaBanner } from "@/components/marketing/registration-cta-banner";
+import {
+  parseTeacherName,
+  TeacherPlaceholderBadge,
+} from "@/components/marketing/teacher-display";
 import { SUBJECT_ASSETS } from "@/lib/assets";
 import type {
+  PublicCampSettings,
   PublicDivisionRecord,
   PublicSessionRecord,
   PublicSubjectRecord,
@@ -43,6 +48,8 @@ import { formatDayShort, SessionTimeRange } from "@/lib/time";
 import { cn } from "@/lib/utils";
 
 export interface CurriculumTimelineProps {
+  settings: PublicCampSettings;
+  totalSeatsLeft: number;
   subjects: PublicSubjectRecord[];
   divisions: PublicDivisionRecord[];
   teachers: PublicTeacherRecord[];
@@ -73,15 +80,11 @@ const ASSET_ALT_BY_SLUG = new Map(
 const FLIP_EASE = [0.2, 0.8, 0.2, 1] as const;
 
 function getTeacherInitials(name: string): string {
-  const cleaned = name.replace(/\s*\(.*?\)\s*/g, "").trim();
-  const parts = cleaned.split(/\s+/).filter(Boolean);
+  const { displayName } = parseTeacherName(name);
+  const parts = displayName.split(/\s+/).filter(Boolean);
   if (parts.length === 0) return "IS";
   if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
   return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-}
-
-function getCleanTeacherName(name: string): string {
-  return name.replace(/\s*\(Placeholder\)\s*/gi, "").trim() || name;
 }
 
 interface FlipCardProps {
@@ -114,7 +117,10 @@ function CurriculumFlipCard({
   const Icon = SUBJECT_ICON_MAP[subject.icon_name] ?? Sparkles;
   const accent = subject.accent_color || "#38D6F5";
   const dayDateLabel = formatDayShort(subject.date);
-  const teacherName = teacher ? getCleanTeacherName(teacher.name) : "TBA";
+  const teacherInfo = teacher
+    ? parseTeacherName(teacher.name)
+    : { displayName: "TBA", isPlaceholder: false };
+  const teacherName = teacherInfo.displayName;
   const imageAlt =
     ASSET_ALT_BY_SLUG.get(subject.slug) ??
     `${subject.title} stylized science illustration`;
@@ -232,9 +238,12 @@ function CurriculumFlipCard({
               <AvatarFallback>{getTeacherInitials(teacherName)}</AvatarFallback>
             </Avatar>
             <div className="min-w-0">
-              <p className="truncate text-xs font-semibold text-ink-50">
-                {teacherName}
-              </p>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <p className="truncate text-xs font-semibold text-ink-50">
+                  {teacherName}
+                </p>
+                {teacherInfo.isPlaceholder && <TeacherPlaceholderBadge />}
+              </div>
               <p className="text-[11px] text-ink-300">Lead Instructor</p>
             </div>
           </div>
@@ -422,6 +431,8 @@ function CurriculumFlipCard({
 }
 
 export function CurriculumTimeline({
+  settings,
+  totalSeatsLeft,
   subjects,
   divisions,
   teachers,
@@ -527,74 +538,78 @@ export function CurriculumTimeline({
     <div className="space-y-12">
       {/* Division Filter Bar */}
       <div className="rounded-2xl p-4 glass-panel sm:p-6">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-          <div className="space-y-2">
+        <div className="flex flex-col gap-4">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs font-semibold tracking-[0.12em] text-cyan-400 uppercase">
               Choose Division to Preview Live Session Times
             </p>
-            <div
-              role="group"
-              aria-label="Filter schedule by division"
-              className="flex flex-wrap gap-2"
+            <Button
+              variant="secondary"
+              size="sm"
+              leadingIcon={<RotateCw className="size-4" aria-hidden="true" />}
+              onClick={toggleFlipAll}
+              className="self-start sm:self-auto"
             >
-              {divisions.map((division) => {
-                const selected = division.id === selectedDivisionId;
-                return (
-                  <button
-                    key={division.id}
-                    type="button"
-                    aria-pressed={selected}
-                    onClick={() => setSelectedDivisionId(division.id)}
-                    className={cn(
-                      "inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-xl border px-4 py-2 text-sm font-semibold transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400",
-                      selected
-                        ? "border-gold-400 bg-gold-shine text-space-950 shadow-glow-gold"
-                        : "border-white/10 bg-space-800/80 text-ink-300 hover:border-cyan-400/40 hover:text-ink-50"
-                    )}
-                  >
-                    <span>{division.name}</span>
-                    <span
-                      className={cn(
-                        "rounded-full px-2 py-0.5 text-xs font-medium",
-                        selected
-                          ? "bg-space-950/15 text-space-950"
-                          : "bg-space-950/50 text-ink-300"
-                      )}
-                    >
-                      {division.recommended_grades}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
+              {allFlipped ? "Show all fronts" : "Flip all cards"}
+            </Button>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 border-t border-white/8 pt-4 lg:border-t-0 lg:pt-0">
-            {selectedDivision && sampleDivisionSession && (
-              <div className="rounded-xl border border-cyan-400/25 bg-space-900/70 px-4 py-2.5 text-xs sm:text-sm">
-                <p className="text-[11px] font-semibold tracking-wider text-cyan-400 uppercase">
+          <div
+            role="group"
+            aria-label="Filter schedule by division"
+            className="grid grid-cols-1 gap-2.5 md:grid-cols-3"
+          >
+            {divisions.map((division) => {
+              const selected = division.id === selectedDivisionId;
+              return (
+                <button
+                  key={division.id}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => setSelectedDivisionId(division.id)}
+                  className={cn(
+                    "inline-flex min-h-11 w-full cursor-pointer items-center justify-between gap-2 rounded-xl border px-4 py-2 text-sm font-semibold whitespace-nowrap transition-all duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400 sm:justify-center",
+                    selected
+                      ? "border-gold-400 bg-gold-shine text-space-950 shadow-glow-gold"
+                      : "border-white/10 bg-space-800/80 text-ink-300 hover:border-cyan-400/40 hover:text-ink-50"
+                  )}
+                >
+                  <span>{division.name}</span>
+                  <span
+                    className={cn(
+                      "rounded-full px-2 py-0.5 text-xs font-medium",
+                      selected
+                        ? "bg-space-950/15 text-space-950"
+                        : "bg-space-950/50 text-ink-300"
+                    )}
+                  >
+                    {division.recommended_grades}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          {selectedDivision && sampleDivisionSession && (
+            <div className="flex flex-col gap-1.5 rounded-xl border border-cyan-400/25 bg-space-900/70 px-4 py-3 text-xs sm:flex-row sm:items-center sm:justify-between sm:text-sm">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                <span className="text-[11px] font-semibold tracking-wider text-cyan-400 uppercase">
                   {selectedDivision.name} Daily Slot
-                </p>
-                <div className="mt-0.5 font-semibold text-ink-50">
+                </span>
+                <span className="font-semibold text-ink-50">
                   <SessionTimeRange
                     startsAt={sampleDivisionSession.starts_at}
                     endsAt={sampleDivisionSession.ends_at}
                     campTimeZone={campTimeZone}
                     showIcon
                   />
-                </div>
+                </span>
               </div>
-            )}
-
-            <Button
-              variant="secondary"
-              size="sm"
-              leadingIcon={<RotateCw className="size-4" aria-hidden="true" />}
-              onClick={toggleFlipAll}
-            >
-              {allFlipped ? "Show all fronts" : "Flip all cards"}
-            </Button>
-          </div>
+              <span className="text-xs text-ink-300">
+                US Eastern Time (local time shown automatically outside ET)
+              </span>
+            </div>
+          )}
         </div>
 
         {/* Interactive Pairing Legend */}
@@ -841,7 +856,7 @@ export function CurriculumTimeline({
 
       {/* Discover -> Apply Bridge */}
       <div className="flex items-center justify-center">
-        <div className="glass-border inline-flex flex-wrap items-center justify-center gap-3 rounded-full bg-space-800/80 px-6 py-3 text-sm font-semibold text-ink-50 backdrop-blur-xl">
+        <div className="glass-border relative inline-flex flex-wrap items-center justify-center gap-3 rounded-full bg-space-800/80 px-6 py-3 text-sm font-semibold text-ink-50 backdrop-blur-xl">
           <span className="text-cyan-400">Week 1 · Discover</span>
           <ArrowRight className="size-4 text-gold-400" aria-hidden="true" />
           <span className="text-ink-300">Weekend Recharge</span>
@@ -933,8 +948,9 @@ export function CurriculumTimeline({
               No Supply Lists Needed
             </h3>
             <p className="mt-1 text-xs leading-relaxed text-ink-300">
-              100% live virtual discussions, visual models, and online
-              challenges—zero kits or home experiments required.
+              100% live virtual discussions, visual models, and optional
+              activities on Google Classroom—zero kits or home experiments
+              required.
             </p>
           </div>
         </div>
@@ -949,7 +965,8 @@ export function CurriculumTimeline({
             </h3>
             <p className="mt-1 text-xs leading-relaxed text-ink-300">
               Everyone shares the same daily theme while enjoying age-matched
-              pacing, live Q&amp;A, and division-specific homework.
+              pacing, live Q&amp;A, and division-specific homework and quizzes
+              on Google Classroom.
             </p>
           </div>
         </div>
@@ -960,30 +977,27 @@ export function CurriculumTimeline({
           </span>
           <div>
             <h3 className="font-heading text-sm font-semibold text-ink-50">
-              Private Class Links
+              Google Classroom + Attendance
             </h3>
             <p className="mt-1 text-xs leading-relaxed text-ink-300">
-              Google Meet and Classroom links unlock exclusively inside the
-              Student Dashboard after staff approval.
+              Private Meet and Classroom links unlock after staff approval.
+              Homework, materials, feedback, and recordings live on Google
+              Classroom; attendance and certificates live here.
             </p>
           </div>
         </div>
       </div>
 
-      {/* Bottom CTA */}
-      <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-        <Button
-          variant="primary"
-          size="lg"
-          trailingIcon={<ArrowRight className="size-5" aria-hidden="true" />}
-          asChild
-        >
-          <Link href="/register">Reserve Your Seat</Link>
-        </Button>
-        <Button variant="secondary" size="lg" asChild>
-          <Link href="/faq">Read Camp FAQs</Link>
-        </Button>
-      </div>
+      {/* Bottom CTA (aligned with hero registration window state) */}
+      <RegistrationCtaBanner
+        settings={settings}
+        totalSeatsLeft={totalSeatsLeft}
+        variant="band"
+        secondaryHref="/faq"
+        secondaryLabel="Read Camp FAQs"
+        showDonateLink={false}
+        className="pt-2"
+      />
     </div>
   );
 }

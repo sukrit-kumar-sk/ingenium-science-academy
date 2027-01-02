@@ -15,16 +15,16 @@ import { CAMP_TIMEZONE, formatCampDateRangeLong } from "@/lib/time";
 export const metadata: Metadata = {
   title: "FAQ",
   description:
-    "Frequently asked questions for parents and students about Ingenium Science Academy—divisions, tech requirements, Google accounts, privacy, recordings, and schedules.",
+    "Frequently asked questions for parents and students about Ingenium Science Academy—divisions, tech requirements, Google Classroom, privacy, recordings, and schedules.",
   openGraph: {
     title: "Frequently Asked Questions | Ingenium Science Academy",
     description:
-      "Clear answers about registration, live Google Meet sessions, online safety, recordings, and time zones for our free virtual science summer camp.",
+      "Clear answers about registration, live Google Meet sessions, Google Classroom, online safety, recordings, and time zones for our free virtual science summer camp.",
     images: ["/images/og-image.png"],
   },
 };
 
-export default async function FaqPage() {
+async function FaqContent() {
   const { settings, divisions, totalCapacity } = await getPublicHomeData();
 
   const tz = settings.timezone || CAMP_TIMEZONE;
@@ -53,7 +53,7 @@ export default async function FaqPage() {
             eyebrow="Frequently Asked Questions"
             title="Answers for Curious Families"
             highlight="Families"
-            subtitle="Everything parents and students need to know about our free live virtual sessions, tech requirements, kids' privacy, and daily schedules."
+            subtitle="Everything parents and students need to know about our free live virtual sessions, Google Classroom, kids' privacy, and daily schedules."
           />
         </Section>
 

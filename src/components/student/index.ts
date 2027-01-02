@@ -9,6 +9,10 @@ export {
 } from "./homework-mission-view";
 export { MissionMap, type MissionMapProps } from "./mission-map";
 export {
+  MovedToClassroomCard,
+  type MovedToClassroomCardProps,
+} from "./moved-to-classroom-card";
+export {
   StudentBadgesView,
   type StudentBadgesViewProps,
 } from "./student-badges-view";

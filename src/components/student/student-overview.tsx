@@ -1,60 +1,79 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { ArrowRight, BookOpen, Video } from "lucide-react";
+import {
+  ArrowRight,
+  Award,
+  CalendarCheck,
+  Check,
+  Copy,
+  Download,
+  ExternalLink,
+  GraduationCap,
+} from "lucide-react";
 import { AnnouncementBanner } from "@/components/layout";
 import {
   Button,
   GlassCard,
-  ProgressRing,
+  ProgressBar,
   StatusBadge,
-  SubjectBadge,
-  XpLevelBadge,
+  toast,
 } from "@/components/ui";
-import type { StudentDashboardData, StudentHomeworkItem } from "@/lib/student";
-import { getXpProgress } from "@/lib/utils";
+import type { StudentDashboardData } from "@/lib/student";
 import { MissionMap } from "./mission-map";
 import { StudentShell } from "./student-shell";
 import { StudentTodayCard } from "./student-today-card";
-import { StudentSubjectIcon } from "./subject-icon";
 import { TimeTravelBar } from "./time-travel-bar";
 
 export interface StudentOverviewProps {
   data: StudentDashboardData;
 }
 
-function getHomeworkBadge(status: StudentHomeworkItem["status"]) {
-  if (status === "reviewed") {
-    return { variant: "approved" as const, label: "Reviewed" };
-  }
-  if (status === "submitted") {
-    return { variant: "info" as const, label: "Submitted" };
-  }
-  if (status === "draft") {
-    return { variant: "pending" as const, label: "In Progress" };
-  }
-  return { variant: "pending" as const, label: "Not Started" };
-}
-
 /**
- * Complete Kid-First Student Mission Control Home (DESIGN.md §9.7):
- * Greeting + XP ring, Giant Today Card, My Homework preview, My Badges preview,
- * 10-dot Mission Map, and Recordings shortcut.
+ * Simplified Kid-First Student Mission Control Home:
+ * - Today's Class + Giant Open Google Classroom & Join Class (Meet) buttons
+ * - Google Classroom Hub card (explaining homework, quizzes, materials & recordings live there)
+ * - Attendance summary & Certificate of Completion progress/download card
+ * - 10-day Attendance Tracker
  */
 export function StudentOverview({ data }: StudentOverviewProps) {
-  const xpProgress = getXpProgress(data.totalXp);
-  const earnedBadgesCount = data.badges.filter((b) => b.earned).length;
-  const pendingHomeworkCount = data.homework.filter(
-    (h) => h.status === "not_started" || h.status === "draft"
-  ).length;
+  const [copied, setCopied] = useState(false);
 
   const previewQuery = data.isPreview ? "?preview=1" : "";
   const topAnnouncement = data.announcements[0] ?? null;
+  const minAttendance = data.campSettings.certificateMinAttendance;
+  const remainingDays = Math.max(minAttendance - data.attendedCount, 0);
+  const certificateUrl = data.isPreview
+    ? "/api/certificate/preview?preview=1"
+    : "/api/certificate/me";
+
+  const handleClassroomClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!data.classroomLink || data.classroomLink.startsWith("#preview-")) {
+      e.preventDefault();
+      toast.info(
+        "Preview Mode: Your real Google Classroom link unlocks once camp staff share it!"
+      );
+    }
+  };
+
+  const handleCopyCode = async () => {
+    if (!data.classroomCode) return;
+    try {
+      await navigator.clipboard.writeText(data.classroomCode);
+      setCopied(true);
+      toast.success(`Copied join code ${data.classroomCode}`);
+      window.setTimeout(() => setCopied(false), 2500);
+    } catch {
+      toast.error("Couldn't copy automatically — please highlight the code.");
+    }
+  };
 
   return (
     <StudentShell
       isPreview={data.isPreview}
-      pendingHomeworkCount={pendingHomeworkCount}
+      classroomLink={data.classroomLink}
+      classroomCode={data.classroomCode}
       announcement={
         topAnnouncement ? (
           <AnnouncementBanner
@@ -64,7 +83,11 @@ export function StudentOverview({ data }: StudentOverviewProps) {
               topAnnouncement.actionLabel && topAnnouncement.actionHref
                 ? {
                     label: topAnnouncement.actionLabel,
-                    href: topAnnouncement.actionHref,
+                    href:
+                      data.isPreview &&
+                      topAnnouncement.actionHref.startsWith("/")
+                        ? `${topAnnouncement.actionHref}${previewQuery}`
+                        : topAnnouncement.actionHref,
                   }
                 : undefined
             }
@@ -82,25 +105,23 @@ export function StudentOverview({ data }: StudentOverviewProps) {
               </span>
             </h1>
             <p className="mt-1 text-[18px] text-ink-300">
-              Welcome to your Mission Control dashboard.
+              Click below to join class or open Google Classroom.
             </p>
           </div>
 
-          <div className="flex items-center gap-4 self-start rounded-2xl border border-white/10 bg-space-800/75 px-4 py-3 backdrop-blur-md sm:self-auto">
-            <ProgressRing
-              value={xpProgress.progressPercent}
-              max={100}
-              size={68}
-              strokeWidth={7}
-              valueLabel={`${data.totalXp}`}
-              sublabel="XP"
-            />
-            <div className="flex flex-col gap-1.5">
-              <XpLevelBadge xp={data.totalXp} showXp={false} size="md" />
-              <p className="text-sm text-ink-300">
-                {xpProgress.nextLevel
-                  ? `${xpProgress.xpNeededForNext} XP to ${xpProgress.nextLevel.name}`
-                  : "Max level reached!"}
+          <div className="flex items-center gap-3 self-start rounded-2xl border border-white/10 bg-space-800/75 px-5 py-3.5 backdrop-blur-md sm:self-auto">
+            <span
+              aria-hidden="true"
+              className="flex size-12 shrink-0 items-center justify-center rounded-xl bg-success/15 text-success"
+            >
+              <CalendarCheck className="size-6" strokeWidth={2} />
+            </span>
+            <div>
+              <p className="font-heading text-2xl font-bold text-ink-50 tabular-nums">
+                {data.attendedCount} / {data.totalSessions}
+              </p>
+              <p className="text-sm font-medium text-ink-300">
+                Classes Attended
               </p>
             </div>
           </div>
@@ -117,124 +138,160 @@ export function StudentOverview({ data }: StudentOverviewProps) {
           phaseState={data.phaseState}
           timezone={data.campSettings.timezone}
           classroomLink={data.classroomLink}
-          earnedBadgesCount={earnedBadgesCount}
-          totalBadgesCount={data.badges.length}
+          classroomCode={data.classroomCode}
+          attendedCount={data.attendedCount}
+          totalSessions={data.totalSessions}
+          certificateEligible={data.certificateEligible}
           isPreview={data.isPreview}
         />
 
-        {/* 2. MY HOMEWORK & MY BADGES (Side-by-side) */}
+        {/* 2. GOOGLE CLASSROOM HUB & CERTIFICATE CARD (Side-by-side) */}
         <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-          {/* My Homework Preview */}
-          <GlassCard className="flex flex-col justify-between p-6">
+          {/* Google Classroom Hub */}
+          <GlassCard className="flex flex-col justify-between gap-5 p-6">
             <div>
-              <div className="mb-4 flex items-center justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <span
-                    aria-hidden="true"
-                    className="inline-flex size-10 items-center justify-center rounded-xl bg-cyan-400/15 text-cyan-400"
-                  >
-                    <BookOpen className="size-5" strokeWidth={2} />
-                  </span>
-                  <h2 className="type-h3 text-ink-50">My Homework</h2>
-                </div>
-                <span className="text-sm font-semibold text-ink-300">
-                  {data.homework.length} missions
+              <div className="flex items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-cyan-400/15 text-cyan-400"
+                >
+                  <GraduationCap className="size-6" strokeWidth={2} />
                 </span>
+                <div>
+                  <h2 className="type-h3 text-ink-50">Google Classroom</h2>
+                  <StatusBadge variant="info" dot className="mt-1">
+                    All Class Work Here
+                  </StatusBadge>
+                </div>
               </div>
 
-              <ul className="space-y-3">
-                {data.homework.slice(0, 3).map((item) => {
-                  const pill = getHomeworkBadge(item.status);
-                  return (
-                    <li
-                      key={item.assignmentId}
-                      className="flex items-center justify-between gap-3 rounded-2xl border border-white/10 bg-space-900/70 p-4"
-                    >
-                      <div className="flex min-w-0 items-center gap-3.5">
-                        <span
-                          aria-hidden="true"
-                          className="inline-flex size-12 shrink-0 items-center justify-center rounded-xl"
-                          style={{
-                            backgroundColor: `${item.accentColor}22`,
-                            color: item.accentColor,
-                          }}
-                        >
-                          <StudentSubjectIcon
-                            name={item.iconName}
-                            className="size-6"
-                          />
-                        </span>
-                        <div className="min-w-0">
-                          <p className="truncate font-heading text-[18px] font-semibold text-ink-50">
-                            Day {item.dayNumber} · {item.subjectTitle}
-                          </p>
-                          <p className="truncate text-base text-ink-300">
-                            {item.title}
-                          </p>
-                        </div>
-                      </div>
+              <p className="mt-4 text-[18px] leading-relaxed text-ink-300">
+                Homework, quizzes, class materials &amp; recordings are all on{" "}
+                <strong className="text-ink-50">Google Classroom</strong>! Open
+                it anytime to check your work or replay a class.
+              </p>
 
-                      <StatusBadge variant={pill.variant} dot>
-                        {item.score !== null ? `${item.score}/10` : pill.label}
-                      </StatusBadge>
-                    </li>
-                  );
-                })}
-              </ul>
+              {data.classroomCode && (
+                <div className="mt-4 flex items-center justify-between gap-3 rounded-2xl border border-gold-500/30 bg-space-900/75 px-4 py-3">
+                  <div>
+                    <p className="text-xs font-semibold tracking-wider text-ink-300 uppercase">
+                      Class Join Code
+                    </p>
+                    <p className="font-mono text-lg font-bold tracking-wider text-gold-400">
+                      {data.classroomCode}
+                    </p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={handleCopyCode}
+                    leadingIcon={
+                      copied ? (
+                        <Check className="size-4" aria-hidden="true" />
+                      ) : (
+                        <Copy className="size-4" aria-hidden="true" />
+                      )
+                    }
+                  >
+                    {copied ? "Copied!" : "Copy Code"}
+                  </Button>
+                </div>
+              )}
             </div>
 
-            <div className="mt-5">
-              <Button
-                variant="secondary"
-                size="student"
-                trailingIcon={
-                  <ArrowRight className="size-5" aria-hidden="true" />
+            <Button
+              variant="primary"
+              size="student"
+              leadingIcon={
+                <GraduationCap className="size-5" aria-hidden="true" />
+              }
+              trailingIcon={
+                <ExternalLink className="size-5" aria-hidden="true" />
+              }
+              className="w-full text-[18px]"
+              asChild
+            >
+              <a
+                href={data.classroomLink ?? "#preview-classroom"}
+                target={
+                  data.classroomLink && !data.classroomLink.startsWith("#")
+                    ? "_blank"
+                    : undefined
                 }
-                className="w-full text-[18px]"
-                asChild
+                rel={
+                  data.classroomLink && !data.classroomLink.startsWith("#")
+                    ? "noopener noreferrer"
+                    : undefined
+                }
+                onClick={handleClassroomClick}
               >
-                <Link href={`/student/homework${previewQuery}`}>
-                  See All Homework
-                </Link>
-              </Button>
-            </div>
+                Open Google Classroom
+              </a>
+            </Button>
           </GlassCard>
 
-          {/* My Badges Preview */}
-          <GlassCard className="flex flex-col justify-between p-6">
+          {/* Certificate of Completion Progress */}
+          <GlassCard className="flex flex-col justify-between gap-5 p-6">
             <div>
-              <div className="mb-4 flex items-center justify-between gap-2">
-                <h2 className="type-h3 text-ink-50">My Badges</h2>
-                <StatusBadge variant="gold" dot>
-                  {earnedBadgesCount} of {data.badges.length} earned
-                </StatusBadge>
+              <div className="flex items-center gap-3">
+                <span
+                  aria-hidden="true"
+                  className="inline-flex size-12 shrink-0 items-center justify-center rounded-2xl bg-gold-500/15 text-gold-400"
+                >
+                  <Award className="size-6" strokeWidth={2} />
+                </span>
+                <div>
+                  <h2 className="type-h3 text-ink-50">My Certificate</h2>
+                  <StatusBadge
+                    variant={data.certificateEligible ? "approved" : "gold"}
+                    dot
+                    className="mt-1"
+                  >
+                    {data.certificateEligible
+                      ? "Ready to Download!"
+                      : `${remainingDays} more ${remainingDays === 1 ? "class" : "classes"} to go`}
+                  </StatusBadge>
+                </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-3 sm:grid-cols-5">
-                {data.badges.slice(0, 5).map((badge) => (
-                  <div
-                    key={badge.badgeKey}
-                    className="flex flex-col items-center"
-                  >
-                    <SubjectBadge
-                      label={badge.label}
-                      accentColor={badge.accentColor}
-                      earned={badge.earned}
-                      unlockHint={badge.unlockHint}
-                      size="sm"
-                      icon={
-                        <StudentSubjectIcon
-                          name={badge.iconName}
-                          className="size-5"
-                        />
-                      }
-                    />
-                  </div>
-                ))}
+              <p className="mt-4 text-[18px] leading-relaxed text-ink-300">
+                {data.certificateEligible
+                  ? "Awesome work! You attended enough live classes to unlock your Certificate of Completion."
+                  : `Attend ${minAttendance} of ${data.totalSessions} live classes to unlock your Certificate of Completion!`}
+              </p>
+
+              <div className="mt-5">
+                <ProgressBar
+                  value={Math.min(data.attendedCount, minAttendance)}
+                  max={Math.max(1, minAttendance)}
+                  tone={data.certificateEligible ? "success" : "gold"}
+                  label="Attendance goal"
+                  valueLabel={`${data.attendedCount} / ${minAttendance} classes`}
+                />
               </div>
             </div>
 
-            <div className="mt-5">
+            <div className="flex flex-col gap-2.5 sm:flex-row">
+              {(data.certificateEligible || data.isPreview) && (
+                <Button
+                  variant={data.certificateEligible ? "primary" : "secondary"}
+                  size="student"
+                  leadingIcon={
+                    <Download className="size-5" aria-hidden="true" />
+                  }
+                  className="w-full text-[18px]"
+                  asChild
+                >
+                  <a
+                    href={certificateUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {data.certificateEligible ? "Download PDF" : "Preview PDF"}
+                  </a>
+                </Button>
+              )}
               <Button
                 variant="secondary"
                 size="student"
@@ -244,46 +301,14 @@ export function StudentOverview({ data }: StudentOverviewProps) {
                 className="w-full text-[18px]"
                 asChild
               >
-                <Link href={`/student/badges${previewQuery}`}>
-                  View All 10 Badges
-                </Link>
+                <Link href={`/student/badges${previewQuery}`}>See Details</Link>
               </Button>
             </div>
           </GlassCard>
         </div>
 
-        {/* 3. MY MISSION MAP (10 Dots) */}
+        {/* 3. 10-DAY ATTENDANCE TRACKER */}
         <MissionMap missions={data.missions} />
-
-        {/* 4. MISSED A CLASS? RECORDINGS SHORTCUT */}
-        <GlassCard className="flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-4">
-            <span
-              aria-hidden="true"
-              className="inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-gold-500/15 text-gold-400"
-            >
-              <Video className="size-7" strokeWidth={1.75} />
-            </span>
-            <div>
-              <h2 className="type-h3 text-ink-50">Missed a class?</h2>
-              <p className="text-[18px] text-ink-300">
-                Watch recorded lessons anytime at your own pace!
-              </p>
-            </div>
-          </div>
-
-          <Button
-            variant="secondary"
-            size="student"
-            trailingIcon={<ArrowRight className="size-5" aria-hidden="true" />}
-            className="w-full text-[18px] sm:w-auto"
-            asChild
-          >
-            <Link href={`/student/recordings${previewQuery}`}>
-              Watch Recordings
-            </Link>
-          </Button>
-        </GlassCard>
       </div>
     </StudentShell>
   );

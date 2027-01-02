@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getDashboardPathForRole } from "@/lib/auth/constants";
 import { getCurrentUserContext } from "@/lib/auth/session";
+import { isCertificateEligible } from "@/lib/gamification";
 import {
   FALLBACK_CAMP_SETTINGS,
   getPublicCampSettings,
@@ -19,9 +20,7 @@ import {
   type StudentAnnouncementItem,
   type StudentBadgeItem,
   type StudentDashboardData,
-  type StudentHomeworkItem,
   type StudentMissionDay,
-  type StudentRecordingItem,
 } from "./preview-data";
 
 /**
@@ -29,8 +28,13 @@ import {
  * - In unconfigured preview mode: returns fictional preview data (`isPreview: true`)
  *   with safe `#preview-*` placeholders and interactive `?simulate=...` states.
  * - In live Supabase mode: verifies `role === 'student'` AND `status === 'approved'`
- *   via `auth.getUser()`, and fetches Meet/Classroom/recording links **ONLY** via
+ *   via `auth.getUser()`, and fetches Meet/Classroom links **ONLY** via
  *   `get_approved_student_sessions()` RPC (NEVER queries `sessions` directly!).
+ *
+ * Simplified Google Classroom-first model:
+ * All homework, assignments, quizzes, materials, and recordings live on
+ * Google Classroom. The website tracks Attendance, Certificate eligibility,
+ * and direct Google Classroom / Meet links.
  */
 export async function getStudentDashboardData(
   simulateParam?: string | null
@@ -68,10 +72,7 @@ export async function getStudentDashboardData(
     subjects,
     teachers,
     approvedSessionsRes,
-    assignmentsRes,
-    submissionsRes,
     attendanceRes,
-    badgesRes,
     announcementsRes,
   ] = await Promise.all([
     getPublicDivisions(campYear),
@@ -80,22 +81,8 @@ export async function getStudentDashboardData(
     // Protected links ONLY come from this approved-student SECURITY DEFINER RPC
     supabase.rpc("get_approved_student_sessions"),
     supabase
-      .from("assignments")
-      .select("id, subject_id, title, instructions, due_at")
-      .eq("camp_year", campYear)
-      .eq("division_id", student.division_id)
-      .eq("is_published", true),
-    supabase
-      .from("submissions")
-      .select("assignment_id, status, score, feedback")
-      .eq("student_id", student.id),
-    supabase
       .from("attendance")
       .select("session_id, present")
-      .eq("student_id", student.id),
-    supabase
-      .from("badges_earned")
-      .select("badge_key, subject_id, xp_awarded, earned_at")
       .eq("student_id", student.id),
     supabase
       .from("announcements")
@@ -137,6 +124,18 @@ export async function getStudentDashboardData(
     };
   });
 
+  const presentSessionIds = new Set(
+    (attendanceRes.data ?? [])
+      .filter((row) => row.present)
+      .map((row) => row.session_id)
+  );
+  const attendedSubjectIds = new Set<number>();
+  for (const session of schedule) {
+    if (presentSessionIds.has(session.id)) {
+      attendedSubjectIds.add(session.subjectId);
+    }
+  }
+
   const phaseState = getStudentCampPhase(
     schedule,
     settings.campStartDate,
@@ -147,8 +146,9 @@ export async function getStudentDashboardData(
   const completedSet = new Set(phaseState.completedDays);
 
   const missions: StudentMissionDay[] = subjects.map((subject) => {
+    const attended = attendedSubjectIds.has(subject.id);
     let status: StudentMissionDay["status"] = "upcoming";
-    if (completedSet.has(subject.day_number)) {
+    if (attended || completedSet.has(subject.day_number)) {
       status = "completed";
     } else if (phaseState.currentDayNumber === subject.day_number) {
       status = "today";
@@ -161,93 +161,30 @@ export async function getStudentDashboardData(
       accentColor: subject.accent_color,
       iconName: subject.icon_name,
       status,
+      attended,
     };
   });
 
-  const earnedBySubjectId = new Map(
-    (badgesRes.data ?? [])
-      .filter((b) => b.subject_id !== null)
-      .map((b) => [b.subject_id as number, b])
-  );
-
   const badges: StudentBadgeItem[] = subjects.map((subject) => {
-    const earned = earnedBySubjectId.get(subject.id);
+    const attended = attendedSubjectIds.has(subject.id);
     return {
-      badgeKey: earned?.badge_key ?? `subject-${subject.slug}`,
+      badgeKey: `subject-${subject.slug}`,
       dayNumber: subject.day_number,
       label: subject.title,
       accentColor: subject.accent_color,
       iconName: subject.icon_name,
-      earned: Boolean(earned),
-      earnedDate: earned?.earned_at ?? null,
-      unlockHint: `Attend Day ${subject.day_number} to unlock`,
+      earned: attended,
+      earnedDate: null,
+      unlockHint: `Attend Day ${subject.day_number}`,
     };
   });
 
-  const submissionByAssignmentId = new Map(
-    (submissionsRes.data ?? []).map((sub) => [sub.assignment_id, sub])
+  const attendedCount = presentSessionIds.size;
+  const totalSessions = subjects.length || 10;
+  const certificateEligible = isCertificateEligible(
+    attendedCount,
+    settings.certificateMinAttendance
   );
-
-  const homework: StudentHomeworkItem[] = (assignmentsRes.data ?? [])
-    .map((assignment) => {
-      const subject = subjectById.get(assignment.subject_id);
-      const submission = submissionByAssignmentId.get(assignment.id);
-      const trimmedInstructions =
-        assignment.instructions.length > 160
-          ? `${assignment.instructions.slice(0, 157)}...`
-          : assignment.instructions;
-
-      return {
-        assignmentId: assignment.id,
-        dayNumber: subject?.day_number ?? 1,
-        subjectTitle: subject?.title ?? "Science Mission",
-        subjectSlug: subject?.slug ?? "science",
-        accentColor: subject?.accent_color ?? "#38D6F5",
-        iconName: subject?.icon_name ?? "Atom",
-        title: assignment.title,
-        instructionsPreview: trimmedInstructions,
-        dueAt: assignment.due_at,
-        status: submission?.status ?? ("not_started" as const),
-        score: submission?.score ?? null,
-        feedback: submission?.feedback ?? null,
-        teacherName:
-          (subject?.teacher_id ? teacherById.get(subject.teacher_id) : null) ??
-          "Ingenium Instructor",
-      };
-    })
-    .sort((a, b) => a.dayNumber - b.dayNumber);
-
-  const recordings: StudentRecordingItem[] = schedule
-    .filter((s) => Boolean(s.recordingLink) || completedSet.has(s.dayNumber))
-    .map((s) => ({
-      sessionId: s.id,
-      dayNumber: s.dayNumber,
-      date: s.date,
-      week: s.week,
-      subjectTitle: s.subjectTitle,
-      accentColor: s.accentColor,
-      iconName: s.iconName,
-      imageUrl: s.imageUrl,
-      teacherName: s.teacherName,
-      startsAt: s.startsAt,
-      endsAt: s.endsAt,
-      recordingLink: s.recordingLink,
-    }));
-
-  const attendedCount = (attendanceRes.data ?? []).filter(
-    (a) => a.present
-  ).length;
-  const submittedCount = homework.filter(
-    (h) => h.status === "submitted" || h.status === "reviewed"
-  ).length;
-  const badgeXp = (badgesRes.data ?? []).reduce(
-    (sum, b) => sum + b.xp_awarded,
-    0
-  );
-  const totalXp =
-    badgeXp +
-    attendedCount * settings.xpRules.attendance +
-    submittedCount * settings.xpRules.homework_submit;
 
   const announcements: StudentAnnouncementItem[] = (
     announcementsRes.data ?? []
@@ -269,10 +206,13 @@ export async function getStudentDashboardData(
     announcements,
     phaseState,
     missions,
-    homework,
+    attendedCount,
+    totalSessions,
+    certificateEligible,
+    homework: [],
     badges,
-    totalXp,
-    recordings,
+    totalXp: 0,
+    recordings: [],
     classroomLink: firstSession?.division_classroom_link ?? null,
     classroomCode: firstSession?.division_classroom_code ?? null,
   };

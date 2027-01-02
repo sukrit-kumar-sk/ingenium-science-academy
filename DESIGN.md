@@ -178,7 +178,7 @@ Each subject gets an accent color (borders, icon tile, timeline dot) plus a Luci
 ### Navigation
 - **Public navbar:** sticky, 72px tall. Transparent over the hero, then turns into a glass panel with a bottom border after 40px of scrolling. Left: logo lockup. Center: Home · About · Curriculum · FAQ · Contact. Right: "Log in" (ghost) + "Register" (primary, small). Active link has a gold underline dot.
 - **Mobile navbar:** logo + hamburger → full-screen glass overlay menu, with large links that stagger in and the Register button at the bottom.
-- **Dashboard nav:** left sidebar (240px, `space-800`) on desktop with icon + label items. On mobile it becomes a **bottom tab bar** (student: Home · Homework · Badges · Recordings).
+- **Dashboard nav:** left sidebar (240px, `space-800`) on desktop with icon + label items. On mobile it becomes a **bottom tab bar** (student: Home · Attendance · Certificate · Classroom).
 
 ### Forms
 - Inputs are 48px tall, `space-800` fill, 1px `space-600` border, `rounded-xl`, with the label **above** (never placeholder-only). Focus: cyan border + glow. Errors: `danger` border + message below with an icon.
@@ -286,52 +286,48 @@ Each subject gets an accent color (borders, icon tile, timeline dot) plus a Luci
   - Student tab: big username + password fields, big "Blast Off 🚀" button, "Forgot password? Ask your parent to reset it."
   - Parent/Staff tab: email + password, "Continue with Google" for staff, and a forgot password link.
 
-### 9.7 Student Dashboard (kid-first)
+### 9.7 Student Dashboard (kid-first — Google Classroom-first)
+> Updated 2027-01-01: Homework, assignments, quizzes, materials, feedback, and session recordings all live on **Google Classroom**. The website keeps Student Mission Control super simple: **Attendance**, **Certificate of Completion**, and **Google Classroom / Meet** access.
+
 ```
 ┌────────────────────────────────────────────────────────────┐
 │ 📢 Announcement banner (if any)                              │
-│ Good morning, Maya! 👋        [XP ring 340 XP · Explorer]    │
+│ Good morning, Maya! 👋        [Attendance: 8/10 · Eligible] │
 ├────────────────────────────────────────────────────────────┤
 │ ╔══════════ TODAY · DAY 3 · CHEMISTRY ═══════════════════╗ │
 │ ║ [🧪 icon]  with Ms. Rivera · 10:00–11:00 AM ET          ║ │
 │ ║ Starts in 00:14:32                                      ║ │
-│ ║ [   🎥  JOIN CLASS  (huge gold button)   ]              ║ │
-│ ║ [ 📚 Open Google Classroom ]                            ║ │
+│ ║ [   📚 OPEN GOOGLE CLASSROOM (huge gold button)   ]     ║ │
+│ ║ [ 🎥 Join Class (Google Meet) ]                         ║ │
 │ ╚═════════════════════════════════════════════════════════╝ │
 ├───────────────────────────┬────────────────────────────────┤
-│ MY HOMEWORK               │ MY BADGES                      │
-│ ☐ Day 3 Chemistry  Due ⏰  │ [🧬][🧪][🔒][🔒][🔒] ...        │
-│ ✔ Day 2 Physics  Reviewed │ 2 of 10 earned                 │
-│ ✔ Day 1 Biology  ⭐ 9/10   │                                │
+│ HOMEWORK & RECORDINGS     │ MY ATTENDANCE & CERTIFICATE    │
+│ All homework, quizzes,    │ 8 of 10 sessions attended      │
+│ materials & recordings    │ 🎓 Certificate ready to download│
+│ live on Google Classroom! │ [ Download Certificate (PDF) ] │
 ├───────────────────────────┴────────────────────────────────┤
 │ MY MISSION MAP: 10 dots, past ✔, today glowing, future dim  │
-│ Missed a class? ▶ Watch recordings                          │
 └────────────────────────────────────────────────────────────┘
 ```
 - The Today card is the biggest thing on the screen. When the session is live it shows a pulsing red **"LIVE NOW"** chip and the Join button glows and gently pulses.
-- Before camp: the Today card becomes "Camp starts in X days" with a "Get ready" checklist (test your camera, join your Classroom).
-- After camp: a celebration card with "Download your certificate 🎓".
+- Before camp: the Today card becomes "Camp starts in X days" with a "Get ready" checklist (test your camera, join your Google Classroom).
+- After camp: a celebration card with "Download your certificate 🎓" once attendance meets the threshold (default ≥ 8/10 sessions).
 
-### 9.8 Homework page (student)
-- Header: subject icon + title + due time + status pill.
-- Instructions block (rich text + images). An optional quiz shows **one question at a time** with big answer tiles; you get instant ✔/✖ feedback with a short explanation.
-- Answer box (large textarea) + drag-and-drop upload zone ("Drop a photo of your work or tap to upload").
-- Big Submit button → confetti + "Homework submitted! +20 XP".
-- After review: teacher feedback is shown in a speech-bubble card with the teacher's avatar.
+### 9.8 Google Classroom Handoff Routes (student)
+- `/student/homework`, `/student/homework/[day]`, and `/student/recordings` stay live (no 404s) as friendly, kid-readable **Moved to Google Classroom** cards with a big gold **Open Google Classroom** button and division join code.
 
 ### 9.9 Parent Dashboard
 - Calmer and more information-dense than the student view, using the same theme.
-- Top: a card per child (name, division, status pill, attendance x/10, homework x/10, badges).
-- Tabs per child: Overview · Info & Contacts · Password · Certificate.
-- Side card: camp info (dates, Classroom code, Code of Conduct, contact email).
+- Top: a card per child (name, division, status pill, attendance x/10, certificate eligibility).
+- Tabs per child: Overview · Google Classroom · Info & Contacts · Password · Certificate.
+- Side card: camp info (dates, Classroom code & link, Code of Conduct, contact email) plus a clear note that all homework, quizzes, materials, feedback, and recordings live on Google Classroom.
 
 ### 9.10 Staff Dashboard
-- Sidebar: Overview · Registrations · Schedule · Sessions · Homework · Attendance · Announcements · Messages · Staff · Settings.
-- **Overview:** stat cards (Registered 61/75, Pending 8, Waitlist 3, Homework to grade 14), today's sessions list, and a registrations-per-division bar chart.
+- Sidebar: Overview · Registrations · Schedule · Sessions · Attendance · Announcements · Messages · Staff · Feedback · Settings. (Legacy `/staff/homework` stays alive as a friendly handoff page linking to Google Classroom.)
+- **Overview:** stat cards (Registered 61/75, Pending 8, Waitlist 3, Average attendance), today's sessions list, and a registrations-per-division bar chart.
 - **Tables:** dense rows (44px), sticky header, search, filters, bulk select, status pills, and row actions in a "⋯" menu. CSV export button top-right.
-- **Attendance:** grid with students as rows and the 10 days as columns, plus quick-toggle chips (present ✔ green / absent ✖ grey).
-- **Grading:** split view with the submission list on the left and the submission plus a feedback form (score + comment) on the right. Keyboard shortcuts (J/K next/prev).
-- **Editors:** slide-over panels from the right for editing a subject/session/assignment, with live preview.
+- **Attendance:** grid with students as rows and the 10 days as columns, plus quick-toggle chips (present ✔ green / absent ✖ grey) driving Certificate of Completion eligibility.
+- **Editors:** slide-over panels from the right for editing a subject/session/announcement/teacher, with live preview.
 
 ---
 

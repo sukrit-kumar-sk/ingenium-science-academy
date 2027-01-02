@@ -562,8 +562,10 @@ export function getPreviewStaffDashboardData(): StaffDashboardData {
       respondent_name: "Devon Kepler (Sample)",
       respondent_role: "student",
       rating: 5,
-      favorite_part: "Engineering & Robotics day and earning hexagonal badges!",
-      improvement_suggestion: "Add a few extra bonus quiz questions in Week 2.",
+      favorite_part:
+        "Engineering & Robotics day and exploring everything on Google Classroom!",
+      improvement_suggestion:
+        "Add a few extra optional discussion prompts in Google Classroom for Week 2.",
       testimonial: "Best virtual science camp ever—felt like mission control!",
       allow_public_testimonial: true,
       created_at: "2027-07-24T17:30:00Z",

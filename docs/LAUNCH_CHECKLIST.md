@@ -28,7 +28,7 @@ Use this checklist to take the verified codebase live on **GitHub + Supabase + V
   supabase link --project-ref <your-project-ref>
   supabase db push
   ```
-  Migrations included in `supabase/migrations/`:
+  Migrations included in `supabase/migrations/` (no breaking table drops — legacy `assignments`, `submissions`, and `badges_earned` tables remain intact under RLS for the Google Classroom-first scope pivot):
   1. `20270101000001_enums_and_core_schema.sql` (17 tables, 5 enums, triggers)
   2. `20270101000002_helper_functions_and_rls.sql` (RLS on all 17 tables, anti-escalation policies)
   3. `20270101000003_public_views_rpc_and_storage.sql` (safe public views, approved-only RPCs, 3 storage buckets)

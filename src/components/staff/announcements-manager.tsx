@@ -617,15 +617,15 @@ export function AnnouncementsManager({
               />
             </div>
 
-            {/* J13 Parent Email Hook Note */}
+            {/* Google Classroom / Dashboard Banner Note */}
             <div className="rounded-xl border border-cyan-400/25 bg-cyan-400/8 p-3.5 text-xs leading-relaxed text-ink-300">
               <div className="mb-1 flex items-center gap-1.5 font-semibold text-cyan-400">
                 <Mail className="size-3.5" aria-hidden="true" />
-                <span>Optional Parent Email Broadcast (Coming in J13)</span>
+                <span>Share Updates in Google Classroom</span>
               </div>
-              Resend transactional email broadcasting will connect here in Job
-              13 so staff can optionally email parents whenever a new
-              announcement is published.
+              Published banners appear on Student and Parent dashboards. For
+              email reminders or assignment updates, post directly in your
+              division&apos;s Google Classroom.
             </div>
           </form>
 

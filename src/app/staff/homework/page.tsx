@@ -3,19 +3,17 @@ import type { Metadata } from "next";
 import { HomeworkManager } from "@/components/staff/homework-manager";
 import { StaffShell } from "@/components/staff/staff-shell";
 import { AtomSpinner } from "@/components/ui";
-import { getStaffHomeworkPageData } from "@/lib/homework/data";
 import { getStaffDashboardData } from "@/lib/staff/data";
 
 export const metadata: Metadata = {
-  title: "Homework & Grading · Staff Console",
+  title: "Google Classroom · Staff Console",
+  description:
+    "Manage Google Classroom links and join codes for each camp division.",
   robots: { index: false, follow: false },
 };
 
 async function StaffHomeworkContent() {
-  const [hwData, staffData] = await Promise.all([
-    getStaffHomeworkPageData(),
-    getStaffDashboardData(),
-  ]);
+  const staffData = await getStaffDashboardData();
 
   const pendingCount = staffData.registrations.filter(
     (r) => r.status === "pending"
@@ -26,19 +24,15 @@ async function StaffHomeworkContent() {
 
   return (
     <StaffShell
-      title="Homework & Grading"
-      description="Build daily missions with auto-graded quizzes and review student submissions in split view (use J/K keys to move fast)."
-      isPreview={hwData.isPreview}
+      title="Assignments Are on Google Classroom"
+      description="All homework, quizzes, grading, materials, and class recordings are managed directly inside each division's Google Classroom."
+      isPreview={staffData.isPreview}
       pendingCount={pendingCount}
       unreadMessagesCount={unreadMessagesCount}
     >
       <HomeworkManager
-        initialAssignments={hwData.assignments}
-        initialSubmissions={hwData.submissions}
-        divisions={hwData.divisions}
-        subjects={hwData.subjects}
-        campYear={staffData.settings.campYear}
-        isPreview={hwData.isPreview}
+        divisions={staffData.divisions}
+        isPreview={staffData.isPreview}
       />
     </StaffShell>
   );
@@ -49,7 +43,7 @@ export default function StaffHomeworkPage() {
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-space-950">
-          <AtomSpinner size="lg" label="Loading homework console" />
+          <AtomSpinner size="lg" label="Loading Google Classroom hub" />
         </div>
       }
     >

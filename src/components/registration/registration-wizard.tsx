@@ -281,12 +281,12 @@ const WHAT_HAPPENS_NEXT = [
   {
     icon: Mail,
     title: "2. Confirmation email arrives",
-    body: "Parents receive an approval email with Google Classroom instructions and camp tips.",
+    body: "Parents receive an approval email with Google Classroom links, join instructions, and camp tips.",
   },
   {
     icon: Rocket,
     title: "3. Log in with child's username",
-    body: "Students sign in with their simple username & password to unlock Join Class and badges!",
+    body: "Students sign in here to check Attendance, open Google Classroom links (for homework, materials & recordings), and earn their Certificate of Completion!",
   },
 ] as const;
 
@@ -1465,7 +1465,7 @@ export function RegistrationWizard({
                     <Field
                       id={`child-${idx}-google`}
                       label="Student Google Email (Optional)"
-                      hint="Only needed if you want us to invite them to Google Classroom — kids without one can join using a parent's account!"
+                      hint="All homework, assignments, quizzes, materials, and session recordings happen on Google Classroom. Add a Google email for a direct invite — kids without one can join using a parent's Google account!"
                       error={errors[`children.${idx}.googleEmail`]}
                     >
                       <Input
@@ -1483,11 +1483,12 @@ export function RegistrationWizard({
                     {/* Kid-friendly student login credentials */}
                     <div className="rounded-xl border border-cyan-400/20 bg-space-800/55 p-4">
                       <p className="font-heading text-sm font-semibold text-cyan-400">
-                        Student Mission Control Login
+                        Student Website Login
                       </p>
                       <p className="mt-0.5 text-xs text-ink-300">
                         Pick a fun username and easy-to-remember password your
-                        child will use to join classes.
+                        child will use to view attendance, open Google Classroom
+                        links, and download their Certificate of Completion.
                       </p>
 
                       <div className="mt-4 flex flex-col gap-4">
@@ -1985,11 +1986,11 @@ export function RegistrationWizard({
                     <strong className="text-ink-50">
                       3. Camera &amp; recording privacy:
                     </strong>{" "}
-                    Live sessions are recorded so approved students who miss a
-                    day can catch up. Only students with explicit parent photo
-                    &amp; recording consent may keep their cameras on during
-                    recorded sessions; students without consent participate
-                    fully with cameras off.
+                    Live sessions are recorded and shared inside Google
+                    Classroom so approved students who miss a day can catch up.
+                    Only students with explicit parent photo &amp; recording
+                    consent may keep their cameras on during recorded sessions;
+                    students without consent participate fully with cameras off.
                   </p>
                   <p>
                     <strong className="text-ink-50">
@@ -2001,6 +2002,10 @@ export function RegistrationWizard({
                     displayed on public pages.
                   </p>
                 </div>
+                <p className="mt-2.5 border-t border-white/8 pt-2 text-[11px] text-ink-500">
+                  Policy version 2027-v1 · Pending final owner review before
+                  registration opens.
+                </p>
               </div>
 
               <div className="flex flex-col gap-4">
@@ -2020,7 +2025,7 @@ export function RegistrationWizard({
                       clearFieldError("consents.parentalRegistration");
                     }}
                     label="Parental / Guardian Consent (Required)"
-                    description="I confirm that I am the parent or legal guardian of the student(s) listed and give permission for them to participate in Ingenium Science Academy's live virtual camp and submit homework on this platform."
+                    description="I confirm that I am the parent or legal guardian of the student(s) listed and give permission for them to participate in Ingenium Science Academy's live virtual camp, view attendance and their Certificate of Completion on this website, and complete homework, assignments, quizzes, and materials on Google Classroom."
                   />
                   {errors["consents.parentalRegistration"] && (
                     <FieldError className="mt-2">
@@ -2091,6 +2096,57 @@ export function RegistrationWizard({
                   before submitting.
                 </p>
               </div>
+
+              <div className="flex items-start gap-3 rounded-2xl border border-cyan-400/25 bg-cyan-400/8 p-4 text-xs leading-relaxed text-ink-300 sm:text-sm">
+                <Info
+                  className="mt-0.5 size-4 shrink-0 text-cyan-400"
+                  aria-hidden="true"
+                />
+                <p>
+                  <strong className="text-ink-50">
+                    Where everything lives:
+                  </strong>{" "}
+                  All homework, assignments, quizzes, materials, feedback, and
+                  recordings happen on{" "}
+                  <strong className="text-ink-50">Google Classroom</strong>.
+                  This website provides your family&apos;s{" "}
+                  <strong className="text-ink-50">Attendance</strong> tracker,{" "}
+                  <strong className="text-ink-50">
+                    Certificate of Completion
+                  </strong>
+                  , and direct{" "}
+                  <strong className="text-ink-50">Google Classroom</strong>{" "}
+                  &amp; live Meet links.
+                </p>
+              </div>
+
+              {(!state.parent.password ||
+                state.children.some((c) => !c.password)) && (
+                <div
+                  role="status"
+                  className="flex items-start gap-3 rounded-2xl border border-warning/35 bg-warning/10 p-4 text-xs leading-relaxed text-ink-300 sm:text-sm"
+                >
+                  <AlertTriangle
+                    className="mt-0.5 size-4 shrink-0 text-warning"
+                    aria-hidden="true"
+                  />
+                  <p>
+                    <strong className="text-ink-50">
+                      Passwords need to be re-entered:
+                    </strong>{" "}
+                    For your family&apos;s security, passwords are never saved
+                    in your browser across reloads. Please click{" "}
+                    <button
+                      type="button"
+                      onClick={() => jumpToStep(!state.parent.password ? 1 : 2)}
+                      className="font-semibold text-cyan-400 underline underline-offset-2 focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cyan-400"
+                    >
+                      Edit {!state.parent.password ? "Step 1" : "Step 2"}
+                    </button>{" "}
+                    to add passwords before submitting.
+                  </p>
+                </div>
+              )}
 
               {/* Parent summary */}
               <div className="rounded-2xl border border-white/10 bg-space-900/65 p-4">

@@ -1,8 +1,8 @@
 import type { LucideIcon } from "lucide-react";
-import { Award, BookOpen, Home, Video } from "lucide-react";
+import { Award, CalendarCheck, Home } from "lucide-react";
 
 export interface StudentNavDefinition {
-  key: "home" | "homework" | "badges" | "recordings";
+  key: "home" | "attendance" | "certificate";
   label: string;
   href: string;
   icon: LucideIcon;
@@ -10,8 +10,9 @@ export interface StudentNavDefinition {
 }
 
 /**
- * Kid-first 4-item navigation for Student Mission Control (DESIGN.md §8 & §9.7).
- * Fits cleanly in both the 240px desktop sidebar and the 375px mobile bottom tab bar.
+ * Simplified kid-first 3-item navigation for Student Mission Control:
+ * Home (Today & Google Classroom), Attendance, and Certificate.
+ * Homework, quizzes, materials, and recordings live on Google Classroom.
  */
 export const STUDENT_NAV_DEFINITIONS: readonly StudentNavDefinition[] = [
   {
@@ -22,21 +23,16 @@ export const STUDENT_NAV_DEFINITIONS: readonly StudentNavDefinition[] = [
     exact: true,
   },
   {
-    key: "homework",
-    label: "Homework",
-    href: "/student/homework",
-    icon: BookOpen,
+    key: "attendance",
+    label: "Attendance",
+    href: "/student#attendance",
+    icon: CalendarCheck,
+    exact: true,
   },
   {
-    key: "badges",
-    label: "Badges",
+    key: "certificate",
+    label: "Certificate",
     href: "/student/badges",
     icon: Award,
-  },
-  {
-    key: "recordings",
-    label: "Recordings",
-    href: "/student/recordings",
-    icon: Video,
   },
 ] as const;

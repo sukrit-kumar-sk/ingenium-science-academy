@@ -8,7 +8,9 @@ import {
   CalendarDays,
   Check,
   Copy,
+  ExternalLink,
   FileText,
+  GraduationCap,
   KeyRound,
   Mail,
   ShieldCheck,
@@ -69,17 +71,18 @@ export function ParentDashboardView({ initialData }: ParentDashboardViewProps) {
     [childrenList, selectedChildId]
   );
 
-  // Only show Classroom codes for explicitly APPROVED children
+  // Only show Classroom codes/links for explicitly APPROVED children
   const approvedClassrooms = useMemo(() => {
     const seen = new Set<number>();
     const items: Array<{
       divisionId: number;
       divisionName: string;
-      code: string;
+      code: string | null;
       link: string | null;
     }> = [];
     for (const child of childrenList) {
-      if (child.status !== "approved" || !child.classroomCode) continue;
+      if (child.status !== "approved") continue;
+      if (!child.classroomCode && !child.classroomLink) continue;
       if (seen.has(child.divisionId)) continue;
       seen.add(child.divisionId);
       items.push({
@@ -108,6 +111,18 @@ export function ParentDashboardView({ initialData }: ParentDashboardViewProps) {
     }
   };
 
+  const handleClassroomLinkClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    link: string | null
+  ) => {
+    if (!link || link.startsWith("#preview-")) {
+      e.preventDefault();
+      toast.info(
+        "Preview Mode: Real Google Classroom links appear here once configured by camp staff."
+      );
+    }
+  };
+
   const handleChildUpdated = (updated: ParentChildOverview) => {
     setChildrenList((prev) =>
       prev.map((c) => (c.id === updated.id ? updated : c))
@@ -115,11 +130,12 @@ export function ParentDashboardView({ initialData }: ParentDashboardViewProps) {
   };
 
   const activeAnnouncement = initialData.announcements[0];
+  const minAttendance = initialData.campSettings.certificateMinAttendance;
 
   return (
     <ParentShell
       title={`Welcome, ${initialData.parentName}`}
-      description={`${initialData.campSettings.campName} · Track registrations, attendance, homework, badges, and Classroom codes for your family.`}
+      description={`${initialData.campSettings.campName} · Manage registrations, Google Classroom access, attendance, and certificates for your family.`}
       isPreview={initialData.isPreview}
       announcement={
         activeAnnouncement ? (
@@ -172,7 +188,10 @@ export function ParentDashboardView({ initialData }: ParentDashboardViewProps) {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {childrenList.map((child) => {
                 const isSelected = selectedChild?.id === child.id;
-                const earnedCount = child.badges.filter((b) => b.earned).length;
+                const remainingDays = Math.max(
+                  minAttendance - child.attendanceCount,
+                  0
+                );
                 return (
                   <button
                     key={child.id}
@@ -209,17 +228,18 @@ export function ParentDashboardView({ initialData }: ParentDashboardViewProps) {
                         <p className="text-[11px] text-ink-300">Attendance</p>
                       </div>
                       <div className="rounded-xl bg-space-900/65 px-2 py-2">
-                        <p className="font-heading text-base font-bold text-gold-400 tabular-nums">
-                          {child.homeworkSubmittedCount}/
-                          {child.totalAssignments}
+                        <p className="font-heading text-base font-bold text-gold-400">
+                          {child.status === "approved" ? "Active" : "Locked"}
                         </p>
-                        <p className="text-[11px] text-ink-300">Homework</p>
+                        <p className="text-[11px] text-ink-300">Classroom</p>
                       </div>
                       <div className="rounded-xl bg-space-900/65 px-2 py-2">
-                        <p className="font-heading text-base font-bold text-success tabular-nums">
-                          {earnedCount}
+                        <p className="font-heading text-base font-bold text-success">
+                          {child.certificateUnlocked
+                            ? "Ready"
+                            : `${remainingDays} left`}
                         </p>
-                        <p className="text-[11px] text-ink-300">Badges</p>
+                        <p className="text-[11px] text-ink-300">Certificate</p>
                       </div>
                     </div>
 
@@ -250,9 +270,8 @@ export function ParentDashboardView({ initialData }: ParentDashboardViewProps) {
             <ChildDetailTabs
               key={selectedChild.id}
               child={selectedChild}
-              certificateMinAttendance={
-                initialData.campSettings.certificateMinAttendance
-              }
+              certificateMinAttendance={minAttendance}
+              isPreview={initialData.isPreview}
               onChildUpdated={handleChildUpdated}
             />
           )}
@@ -266,7 +285,7 @@ export function ParentDashboardView({ initialData }: ParentDashboardViewProps) {
           />
         </div>
 
-        {/* Right Side Column: Camp Info Card (DESIGN.md §9.9) */}
+        {/* Right Side Column: Camp Info & Approved Google Classrooms */}
         <aside
           id="camp-info"
           className="space-y-5 lg:sticky lg:top-6 lg:col-span-4"
@@ -308,19 +327,23 @@ export function ParentDashboardView({ initialData }: ParentDashboardViewProps) {
               </div>
             </div>
 
-            {/* Approved Google Classroom Codes ONLY */}
+            {/* Approved Google Classroom Access ONLY */}
             <div className="space-y-3 border-t border-white/8 pt-4">
               <div className="flex items-center gap-2">
                 <KeyRound className="size-4 text-gold-400" aria-hidden="true" />
                 <h3 className="font-heading text-sm font-semibold text-ink-50">
-                  Google Classroom Codes
+                  Google Classroom
                 </h3>
               </div>
+              <p className="text-xs leading-relaxed text-ink-300">
+                All homework, assignments, quizzes, materials, and session
+                recordings are posted on Google Classroom.
+              </p>
 
               {approvedClassrooms.length === 0 ? (
                 <p className="rounded-xl border border-white/8 bg-space-900/60 p-3 text-xs leading-relaxed text-ink-300">
-                  Classroom codes appear here automatically once a child&apos;s
-                  registration is approved by camp staff.
+                  Classroom links and join codes appear here automatically once
+                  a child&apos;s registration is approved by camp staff.
                 </p>
               ) : (
                 <div className="space-y-2.5">
@@ -332,26 +355,68 @@ export function ParentDashboardView({ initialData }: ParentDashboardViewProps) {
                       <p className="text-xs font-semibold text-ink-50">
                         {cls.divisionName}
                       </p>
-                      <div className="mt-2 flex items-center justify-between gap-2">
-                        <span className="font-mono text-sm font-bold tracking-wider text-gold-400">
-                          {cls.code}
-                        </span>
+                      {cls.code && (
+                        <div className="mt-2 flex items-center justify-between gap-2">
+                          <span className="font-mono text-sm font-bold tracking-wider text-gold-400">
+                            {cls.code}
+                          </span>
+                          <Button
+                            type="button"
+                            variant="secondary"
+                            size="sm"
+                            leadingIcon={
+                              copiedCode === cls.code ? (
+                                <Check
+                                  className="size-3.5"
+                                  aria-hidden="true"
+                                />
+                              ) : (
+                                <Copy className="size-3.5" aria-hidden="true" />
+                              )
+                            }
+                            onClick={() => handleCopyCode(cls.code!)}
+                          >
+                            {copiedCode === cls.code ? "Copied" : "Copy"}
+                          </Button>
+                        </div>
+                      )}
+                      {cls.link && (
                         <Button
-                          type="button"
-                          variant="secondary"
+                          variant="primary"
                           size="sm"
+                          className="mt-3 w-full"
                           leadingIcon={
-                            copiedCode === cls.code ? (
-                              <Check className="size-3.5" aria-hidden="true" />
-                            ) : (
-                              <Copy className="size-3.5" aria-hidden="true" />
-                            )
+                            <GraduationCap
+                              className="size-4"
+                              aria-hidden="true"
+                            />
                           }
-                          onClick={() => handleCopyCode(cls.code)}
+                          trailingIcon={
+                            <ExternalLink
+                              className="size-3.5"
+                              aria-hidden="true"
+                            />
+                          }
+                          asChild
                         >
-                          {copiedCode === cls.code ? "Copied" : "Copy"}
+                          <a
+                            href={cls.link}
+                            target={
+                              !cls.link.startsWith("#") ? "_blank" : undefined
+                            }
+                            rel={
+                              !cls.link.startsWith("#")
+                                ? "noopener noreferrer"
+                                : undefined
+                            }
+                            onClick={(e) =>
+                              handleClassroomLinkClick(e, cls.link)
+                            }
+                          >
+                            Open Google Classroom
+                          </a>
                         </Button>
-                      </div>
+                      )}
                       <p className="mt-2 text-[11px] leading-snug text-ink-300">
                         Optional: kids without a Google email can join using
                         this code on a parent&apos;s Google account.
@@ -423,7 +488,7 @@ export function ParentDashboardView({ initialData }: ParentDashboardViewProps) {
       <Dialog open={conductOpen} onOpenChange={setConductOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Camp Code of Conduct (Draft Summary)</DialogTitle>
+            <DialogTitle>Camp Code of Conduct</DialogTitle>
             <DialogDescription>
               Accepted by parents during registration to keep every live session
               safe, kind, and welcoming.

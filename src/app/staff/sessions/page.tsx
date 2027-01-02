@@ -21,8 +21,8 @@ async function StaffSessionsContent() {
 
   return (
     <StaffShell
-      title="Live Sessions & Links"
-      description="Configure per-day, per-division Eastern Time slots, session agendas, and private Meet, Classroom, and recording links."
+      title="Sessions & Classroom Links"
+      description="Configure per-day, per-division Eastern Time slots plus private Google Classroom and Google Meet links. Post recordings and materials directly in Google Classroom."
       isPreview={data.isPreview}
       pendingCount={pendingCount}
       unreadMessagesCount={unreadMessagesCount}

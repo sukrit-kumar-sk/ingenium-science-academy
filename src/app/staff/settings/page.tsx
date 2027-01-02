@@ -20,7 +20,7 @@ async function StaffSettingsContent() {
   return (
     <StaffShell
       title="Camp Settings"
-      description="Configure camp dates, registration windows, division capacities, private Classroom codes, XP rules, and certificate thresholds."
+      description="Configure camp dates, registration windows, division capacities, private Classroom codes, and certificate thresholds."
       isPreview={data.isPreview}
       pendingCount={pendingCount}
       unreadMessagesCount={unreadMessagesCount}

@@ -258,9 +258,10 @@ export function SessionsManager({
           />
           <span>
             <strong className="text-ink-50">Private Link Protection:</strong>{" "}
-            Meet, Classroom, and Recording links saved here are strictly
+            Google Classroom and Google Meet links saved here are strictly
             staff-only and delivered exclusively to logged-in, approved
-            students.
+            students. Post class recordings, homework, quizzes, and materials
+            directly inside Google Classroom.
           </span>
         </div>
 
@@ -385,23 +386,23 @@ export function SessionsManager({
 
                           <div className="mt-3 flex flex-wrap gap-1.5">
                             <StatusBadge
-                              variant={sess.meet_link ? "approved" : "neutral"}
-                            >
-                              <Video className="size-3" aria-hidden="true" />
-                              Meet
-                            </StatusBadge>
-                            <StatusBadge
                               variant={sess.classroom_link ? "info" : "neutral"}
                             >
                               <BookOpen className="size-3" aria-hidden="true" />
                               Classroom
                             </StatusBadge>
                             <StatusBadge
-                              variant={sess.recording_link ? "gold" : "neutral"}
+                              variant={sess.meet_link ? "approved" : "neutral"}
                             >
-                              <Film className="size-3" aria-hidden="true" />
-                              Recording
+                              <Video className="size-3" aria-hidden="true" />
+                              Meet
                             </StatusBadge>
+                            {sess.recording_link && (
+                              <StatusBadge variant="gold">
+                                <Film className="size-3" aria-hidden="true" />
+                                Backup Link
+                              </StatusBadge>
+                            )}
                           </div>
                         </>
                       ) : (
@@ -519,6 +520,27 @@ export function SessionsManager({
                 </Field>
 
                 <Field
+                  id="sess-classroom"
+                  label="Google Classroom Link (Private — Approved Students Only)"
+                  hint="Primary hub where students find homework, quizzes, materials, and recordings."
+                  error={fieldErrors.classroom_link}
+                >
+                  <Input
+                    id="sess-classroom"
+                    type="url"
+                    value={editor.classroom_link}
+                    placeholder="https://classroom.google.com/..."
+                    onChange={(e) =>
+                      setEditor((prev) =>
+                        prev
+                          ? { ...prev, classroom_link: e.target.value }
+                          : prev
+                      )
+                    }
+                  />
+                </Field>
+
+                <Field
                   id="sess-meet"
                   label="Google Meet Link (Private — Approved Students Only)"
                   hint="Must start with https://"
@@ -538,28 +560,9 @@ export function SessionsManager({
                 </Field>
 
                 <Field
-                  id="sess-classroom"
-                  label="Google Classroom Link (Private)"
-                  error={fieldErrors.classroom_link}
-                >
-                  <Input
-                    id="sess-classroom"
-                    type="url"
-                    value={editor.classroom_link}
-                    placeholder="https://classroom.google.com/..."
-                    onChange={(e) =>
-                      setEditor((prev) =>
-                        prev
-                          ? { ...prev, classroom_link: e.target.value }
-                          : prev
-                      )
-                    }
-                  />
-                </Field>
-
-                <Field
                   id="sess-recording"
-                  label="Recording Link (Private — Post After Class)"
+                  label="Optional Backup Recording Link (Staff Reference)"
+                  hint="Recordings and class materials should be posted directly in Google Classroom."
                   error={fieldErrors.recording_link}
                 >
                   <Input

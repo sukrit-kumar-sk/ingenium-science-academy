@@ -1,16 +1,19 @@
 # Ingenium Science Academy — Website Plan
 
 > Virtual science summer camp · **Mon July 12 – Fri July 23, 2027** · 10 weekdays · ~75 students in 3 divisions · 4 staff
-> Status: **PLANNING — awaiting approval** (no code written yet). See `PROGRESS.md` for live status, `agents.md` for build rules.
+> Status: **Code-complete (J1–J15) — Google Classroom-first scope updated 2027-01-01.** See `PROGRESS.md` for live status, `agents.md` for build rules.
 
 ---
 
 ## 1. Goal
 
 A polished, professional, somewhat interactive website where:
-1. **Parents** register their children (with consent) and manage their info.
-2. **Staff** approve registrations, manage subjects/schedule, post homework, grade, and take attendance.
-3. **Students** log in, see today's subject, click straight into their **Google Classroom / Google Meet**, do homework on the site, and earn badges + a certificate.
+1. **Parents** register their children (with consent), manage their info, view attendance, and download the certificate.
+2. **Staff** approve registrations, manage subjects/schedule & Google Classroom links, and take attendance.
+3. **Students** log in, see today's subject, click straight into their **Google Classroom / Google Meet**, track their **attendance**, and earn their **Certificate of Completion**.
+
+> **Product Scope Pivot (2027-01-01 — Google Classroom-first):**
+> Everything for classwork — **homework, assignments, quizzes, materials, feedback, and session recordings** — lives on **Google Classroom**. The website itself focuses strictly on **Attendance**, the **Certificate of Completion**, and **Google Classroom** (plus registration, login, and staff admin). Existing DB tables (`assignments`, `submissions`, `badges_earned`) are retained without breaking schema drops.
 
 Week 1 = **Discover** (the science itself). Week 2 = **Apply** (real-world applications).
 
@@ -26,14 +29,14 @@ Week 1 = **Discover** (the science itself). Week 2 = **Apply** (real-world appli
 | 4 | Divisions | **Lower Elementary, Upper Elementary, Middle School** (~25 each). Parent **picks division** at registration, with *recommended* grade ranges shown (staff-editable; defaults: Lower K–2, Upper 3–5, Middle 6–8) |
 | 5 | Daily structure | **Same subject each day for all divisions**, but each division has its **own live session time slot** and **its own homework version** |
 | 6 | Google Classroom | **One Classroom per division (3 total)**; each day/subject is a Topic. Dashboard shows a big **Join Class** button (Classroom + Meet link for that division & day) |
-| 7 | Homework | Lives on the website: instructions, images, optional auto-graded quiz, text answer and/or file/photo upload. Staff review + feedback. Also a **"Open Google Classroom"** button; Classroom used for reminders and Google Docs/other Google files |
+| 7 | Homework & classwork | **All on Google Classroom (updated 2027-01-01):** homework, assignments, quizzes, materials, feedback, and recordings live exclusively on **Google Classroom**. The website handles **Attendance**, the **Certificate of Completion**, and **Google Classroom** links (plus registration/login/admin). Legacy DB tables remain intact (no breaking drops). |
 | 8 | Roles | **Student, Parent, Staff.** All 4 staff have equal admin power. Each subject has an "owner" teacher shown publicly |
 | 9 | Cost | **Free**, with an optional **Donate** section (placeholder for now — provider decided later) |
 | 10 | Capacity | **75 total (~25 per division)**, then waitlist. Configurable by staff |
 | 11 | Approval | **Staff approve every registration** before student accounts activate |
-| 12 | Attendance | **Staff mark attendance** per session (checkbox list per division). Badges auto-awarded |
+| 12 | Attendance | **Staff mark attendance** per session (checkbox list per division). Attendance drives **Certificate of Completion** eligibility (default ≥ 8/10 sessions) |
 | 13 | Subjects | Placeholders for now; **fully editable in Staff dashboard** (nothing hard-coded) |
-| 14 | Emails | Registration received, account approved, "camp starts Monday" reminder (Resend free tier) |
+| 14 | Emails | Supabase Auth built-in emails (signup verification & password reset); camp updates & reminders sent via Google Classroom (Resend removed) |
 | 15 | Domain | Free `*.vercel.app` URL for now; custom domain later (no code changes needed) |
 | 16 | Time zone | Stored in **US Eastern**, auto-shown in the viewer's local time too |
 | 17 | Style | **"Modern lab / space explorer"** — deep navy, **gold** + electric cyan accents, glowing gradients, star/particle background |
@@ -43,7 +46,7 @@ Week 1 = **Discover** (the science itself). Week 2 = **Apply** (real-world appli
 | 21 | Registration window | Opens **~Mar 1, 2027**, closes **July 5, 2027** or when full (staff-editable). Homepage shows "Registration opens in…" / "Closes in…" |
 | 22 | Google accounts | Student Google email is **optional**. Kids without one join via the division's Classroom code on a parent's account; Join button also links straight to Meet as fallback |
 | 23 | Online safety | Meet/Classroom links **only visible to logged-in, approved students**. Staff use Meet host controls. Parents agree to a **Camp Code of Conduct** at registration |
-| 24 | Recordings | Sessions recorded, posted in Classroom/Drive; dashboard shows "Missed class? Watch the recording" per day. Only kids with recording consent appear on camera |
+| 24 | Recordings | Sessions recorded and posted directly in **Google Classroom** (only kids with recording consent appear on camera). Website links straight to Google Classroom rather than hosting recordings |
 | 25 | Who runs it | **Founded and taught by high school students passionate about science** (shown on About page) |
 | 26 | Contact email | Dedicated camp email to be created later (placeholder in settings) |
 | 27 | Password reset | Parent resets child's password from Parent dashboard; staff can too |
@@ -69,11 +72,11 @@ flowchart TD
     Login --> SD["Student Dashboard /student"]
     Login --> PD["Parent Dashboard /parent"]
     Login --> STF["Staff Dashboard /staff"]
-    SD --> HW["Homework /student/homework/[day]"]
-    SD --> Badges["Badges & Certificate /student/badges"]
+    SD --> Att["Attendance /student/attendance"]
+    SD --> Cert["Certificate /student/badges"]
     STF --> S1["Registrations"]
     STF --> S2["Subjects & Schedule"]
-    STF --> S3["Homework & Grading"]
+    STF --> S3["Sessions & Classroom Links"]
     STF --> S4["Attendance"]
     STF --> S5["Settings (dates, capacity, divisions, links)"]
 ```
@@ -94,35 +97,34 @@ flowchart TD
 | **Donate** | Placeholder section ("Support young scientists — coming soon") ready to plug in PayPal/Stripe/etc. |
 
 ### Student dashboard (kid-friendly, big buttons)
-- Greeting + **"Next session starts in…" countdown**
+- Greeting + **"Next session starts in…"** countdown
 - **Announcement banner** (if staff posted one)
-- **Today card**: subject, teacher, time, short agenda → giant **Join Class** button (Meet) + **Open Google Classroom**
-- **"Missed class? Watch the recording"** link on past days
-- **Progress ring** (XP) and earned **badges** (e.g., "Chemistry Badge")
-- Homework list with status (Not started / Submitted / Reviewed + feedback)
-- 10-day mini timeline (past days checkmarked)
-- **Certificate of completion** (PDF download) unlocks at end of camp if criteria met
+- **Today card**: subject, teacher, time, short agenda → giant **Open Google Classroom** & **Join Class (Meet)** buttons
+- **Friendly Google Classroom card**: *"Homework, quizzes, materials & recordings are all on Google Classroom!"* with direct link & join code (no on-site homework submission or quiz widgets)
+- **Attendance summary**: sessions attended out of 10 + 10-day mini timeline (past days checkmarked)
+- **Certificate of Completion** (PDF download) unlocks once attendance requirement is met (default ≥ 8/10 sessions)
+- Legacy routes (`/student/homework`, `/student/homework/[day]`, `/student/recordings`) stay alive as friendly "Moved to Google Classroom" redirect/info cards (no 404s)
 
 ### Parent dashboard
 - Registration status per child (Pending / Approved / Waitlist)
 - Announcement banner
+- **Google Classroom** card (direct link + join code) + note that all homework, quizzes, materials, feedback, and recordings live on Google Classroom
 - Edit child & contact info, **reset child password**
 - End-of-camp feedback survey
-- View child's attendance, homework status, badges
-- Download certificate
+- View child's **attendance** (sessions attended out of 10)
+- Download **Certificate of Completion** (PDF)
 
 ### Staff dashboard
 - **Registrations**: table with filters (division, status), approve/waitlist/reject, export CSV (for adding students to Google Classroom)
 - **Subjects & Schedule**: add/edit/reorder days, subject, week (Discover/Apply), owner teacher, description, real-world application, image
-- **Sessions**: per day × division → start/end time, Meet link, Classroom link
-- **Homework**: create per day × division (instructions, images, quiz questions, upload allowed?), view submissions, grade + feedback
-- **Attendance**: quick checkbox grid per session
-- **Settings**: camp dates, capacity per division, division names & recommended grades, Classroom links, badge rules
+- **Sessions & Classroom Links**: per day × division → start/end time, Meet link, Google Classroom link (materials & recordings posted directly in Classroom)
+- **Attendance**: quick checkbox grid per session (drives Certificate of Completion eligibility)
+- **Settings**: camp dates, capacity per division, division names & recommended grades, Classroom links/codes, certificate min attendance
 - **Messages**: contact-form inbox
 - **Announcements**: post/remove banners (optional parent email)
 - **Staff**: invite other staff by email
-- **Recordings**: paste recording link per session
 - **Feedback**: view survey responses
+- Legacy `/staff/homework` stays alive as a friendly "Assignments Are on Google Classroom" handoff page (no 404s)
 
 ---
 
@@ -141,11 +143,10 @@ sequenceDiagram
     W->>P: Email "Approved" + child login reminder
     S->>C: Invite student's Google email to their division's Classroom (from CSV export)
     K->>W: Log in with username/password
-    W->>K: Dashboard: today's subject + Join Class
-    K->>C: Click → Classroom / Meet live session
-    K->>W: Submit homework
-    S->>W: Grade, give feedback, mark attendance
-    W->>K: Badges + XP update → certificate at end
+    W->>K: Dashboard: today's subject + Open Google Classroom / Join Class
+    K->>C: Click → Classroom (homework, quizzes, materials, feedback, recordings) & Meet
+    S->>W: Mark attendance per session
+    W->>K: Attendance updates → Certificate of Completion unlocks (≥ 8/10)
 ```
 
 ---
@@ -159,7 +160,7 @@ sequenceDiagram
 | Animation | **Framer Motion** (page/scroll/flip), **React Three Fiber** (3D atom hero) | Smooth interactive visuals |
 | Backend | **Supabase**: Postgres DB, Auth, Storage (homework uploads, photos), Row Level Security | Free tier, secure by default |
 | Forms | React Hook Form + Zod validation | Reliable multi-step registration |
-| Email | **Resend** (free tier) | Transactional emails |
+| Email | Supabase Auth (built-in) | Sign-up verification & password reset (Resend removed) |
 | PDF | `@react-pdf/renderer` | Certificates |
 | Hosting | **Vercel** (free) | Auto-deploy from GitHub |
 | Dates | `date-fns-tz` | ET ↔ local time |

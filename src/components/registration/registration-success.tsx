@@ -158,7 +158,7 @@ export function RegistrationSuccess({
         </ul>
       )}
 
-      {/* Preview-mode disclaimer when DB isn't linked yet */}
+      {/* Preview-mode disclaimer when previewing or DB setup is pending */}
       {mode === "preview" && (
         <div
           role="status"
@@ -170,19 +170,30 @@ export function RegistrationSuccess({
           />
           <p className="text-xs leading-relaxed text-ink-300">
             <strong className="text-ink-50">Preview mode:</strong> No live
-            database record was created because Supabase isn&apos;t linked yet.
-            Your full 6-step submission passed client and server validation
-            cleanly!
+            database record was created. You walked through the full 6-step
+            registration flow cleanly without storing any personal data.
           </p>
         </div>
       )}
 
-      <div className="mt-6 inline-flex items-center gap-2 rounded-xl border border-white/10 bg-space-900/60 px-4 py-2.5 text-xs text-ink-300 sm:text-sm">
-        <Mail className="size-4 shrink-0 text-gold-400" aria-hidden="true" />
-        <span>
-          Once approved, your child can log in with their username on our Login
-          page.
-        </span>
+      <div className="mt-6 flex w-full max-w-md items-start gap-3 rounded-xl border border-white/10 bg-space-900/60 px-4 py-3.5 text-left text-xs leading-relaxed text-ink-300 sm:text-sm">
+        <Mail
+          className="mt-0.5 size-4 shrink-0 text-gold-400"
+          aria-hidden="true"
+        />
+        <div className="space-y-1">
+          <p className="text-ink-50">
+            Once approved, your child logs in with their username on our Login
+            page to track <strong className="text-ink-50">Attendance</strong>,
+            access <strong className="text-ink-50">Google Classroom</strong>{" "}
+            links, and earn their{" "}
+            <strong className="text-ink-50">Certificate of Completion</strong>.
+          </p>
+          <p className="text-xs text-ink-300">
+            All homework, assignments, quizzes, materials, feedback, and session
+            recordings happen directly on Google Classroom.
+          </p>
+        </div>
       </div>
 
       <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">

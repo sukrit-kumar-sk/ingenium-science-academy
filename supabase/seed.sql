@@ -350,11 +350,11 @@ SELECT
   END AS ends_at,
   CASE div.slug
     WHEN 'lower-elementary' THEN
-      '10 min curiosity warm-up · 30 min guided visual story on ' || sub.title || ' · 20 min interactive Q&A and mini-challenge preview'
+      '10 min curiosity warm-up · 30 min guided visual story on ' || sub.title || ' · 20 min interactive Q&A and Google Classroom preview'
     WHEN 'upper-elementary' THEN
-      '10 min launch puzzle · 35 min deep dive into ' || sub.title || ' · 15 min group discussion and mission briefing'
+      '10 min launch puzzle · 35 min deep dive into ' || sub.title || ' · 15 min group discussion and Google Classroom wrap-up'
     ELSE
-      '15 min real-world mystery · 50 min interactive seminar on ' || sub.title || ' · 25 min case study workshop & Q&A'
+      '15 min real-world mystery · 50 min interactive seminar on ' || sub.title || ' · 25 min case study workshop & Google Classroom Q&A'
   END AS agenda,
   'https://meet.google.com/placeholder-' || div.slug || '-day-' || sub.day_number,
   div.classroom_link,
@@ -434,7 +434,7 @@ VALUES
     'xp_rules',
     '{"attendance": 50, "homework_submit": 20, "quiz_correct": 5, "subject_badge": 50}'::jsonb,
     true,
-    'XP points awarded for student participation milestones.'
+    'Legacy point rules retained for non-breaking schema compatibility. Certificate of Completion eligibility is based on attendance (homework, quizzes, materials, feedback, and recordings live on Google Classroom).'
   ),
   (
     'certificate_min_attendance',
@@ -444,7 +444,7 @@ VALUES
   ),
   (
     'internal_staff_notes',
-    '{"onboarding_checklist": "Replace placeholder Meet/Classroom links and teacher photos before March 1, 2027."}'::jsonb,
+    '{"onboarding_checklist": "Replace placeholder Meet/Classroom links and teacher photos before March 1, 2027. All homework, assignments, quizzes, materials, feedback, and recordings live on Google Classroom; this site handles Attendance, Certificates of Completion, and Google Classroom links."}'::jsonb,
     false,
     'Private staff-only configuration notes (never exposed to anon or families).'
   )
@@ -452,5 +452,38 @@ ON CONFLICT (key) DO UPDATE SET
   value = EXCLUDED.value,
   is_public = EXCLUDED.is_public,
   description = EXCLUDED.description;
+
+-- -----------------------------------------------------------------------------
+-- 6. Sample Welcome Announcement (Google Classroom-first workflow)
+-- -----------------------------------------------------------------------------
+INSERT INTO public.announcements (
+  id,
+  camp_year,
+  title,
+  message,
+  division_id,
+  action_label,
+  action_href,
+  active
+)
+VALUES
+  (
+    '22222222-2222-4222-8222-000000000001',
+    2027,
+    'Everything for Class Lives in Google Classroom',
+    'All homework, assignments, quizzes, materials, feedback, and session recordings are posted on Google Classroom. Use this website to track Attendance, download your Certificate of Completion, and jump straight into Google Classroom and live sessions.',
+    NULL,
+    'Open Dashboard',
+    '/student',
+    true
+  )
+ON CONFLICT (id) DO UPDATE SET
+  camp_year = EXCLUDED.camp_year,
+  title = EXCLUDED.title,
+  message = EXCLUDED.message,
+  division_id = EXCLUDED.division_id,
+  action_label = EXCLUDED.action_label,
+  action_href = EXCLUDED.action_href,
+  active = EXCLUDED.active;
 
 COMMIT;

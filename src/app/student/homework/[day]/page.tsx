@@ -1,36 +1,37 @@
 import { Suspense } from "react";
 import type { Metadata } from "next";
-import { notFound } from "next/navigation";
 import { HomeworkMissionView } from "@/components/student/homework-mission-view";
 import { AtomSpinner } from "@/components/ui";
-import { getStudentHomeworkMission } from "@/lib/homework/data";
+import { getStudentDashboardData } from "@/lib/student/data";
 
 export const metadata: Metadata = {
-  title: "Homework Mission | Mission Control",
+  title: "Homework Moved to Google Classroom | Mission Control",
   description:
-    "Interactive student science mission and quiz for Ingenium Science Academy.",
+    "All homework, quizzes, and materials are on Google Classroom for Ingenium Science Academy.",
   robots: { index: false, follow: false },
 };
 
 interface StudentHomeworkDayPageProps {
   params: Promise<{ day: string }>;
+  searchParams: Promise<{ simulate?: string | string[] }>;
 }
 
 async function StudentHomeworkDayContent({
   params,
+  searchParams,
 }: StudentHomeworkDayPageProps) {
-  const { day } = await params;
-  const dayNumber = Number.parseInt(day, 10);
-  if (!Number.isInteger(dayNumber) || dayNumber < 1 || dayNumber > 10) {
-    notFound();
-  }
+  const [{ day }, query] = await Promise.all([params, searchParams]);
+  const parsedDay = Number.parseInt(day, 10);
+  const dayNumber =
+    Number.isInteger(parsedDay) && parsedDay >= 1 && parsedDay <= 10
+      ? parsedDay
+      : undefined;
+  const simulate = Array.isArray(query.simulate)
+    ? query.simulate[0]
+    : query.simulate;
 
-  const data = await getStudentHomeworkMission(dayNumber);
-  if (!data) {
-    notFound();
-  }
-
-  return <HomeworkMissionView data={data} />;
+  const data = await getStudentDashboardData(simulate);
+  return <HomeworkMissionView data={data} dayNumber={dayNumber} />;
 }
 
 export default function StudentHomeworkDayPage(
@@ -40,11 +41,14 @@ export default function StudentHomeworkDayPage(
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-space-950">
-          <AtomSpinner size="lg" label="Loading science mission" />
+          <AtomSpinner size="lg" label="Loading Google Classroom info" />
         </div>
       }
     >
-      <StudentHomeworkDayContent params={props.params} />
+      <StudentHomeworkDayContent
+        params={props.params}
+        searchParams={props.searchParams}
+      />
     </Suspense>
   );
 }

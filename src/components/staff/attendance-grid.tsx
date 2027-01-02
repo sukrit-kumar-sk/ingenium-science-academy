@@ -91,9 +91,7 @@ export function AttendanceGrid({
       }
 
       if (res.badgesAwardedCount && res.badgesAwardedCount > 0) {
-        toast.success(
-          `Marked ${student.firstName} present — ${res.badgesAwardedCount} subject badge unlocked!`
-        );
+        toast.success(`Marked ${student.firstName} present!`);
       }
     });
   };

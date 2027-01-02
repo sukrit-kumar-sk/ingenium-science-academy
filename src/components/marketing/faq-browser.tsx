@@ -103,7 +103,7 @@ function buildFaqItems({
       category: "general",
       question: "Do we need to buy lab supplies or wait for a mailed kit?",
       answer:
-        "No! There are no hands-on home experiments, supply lists, or mailed kits required. Every session is designed for live virtual discovery—combining visual models, thought experiments, live demonstrations, interactive discussions, and online mission activities.",
+        "No! There are no hands-on home experiments, supply lists, or mailed kits required. Every session is designed for live virtual discovery—combining visual models, thought experiments, live demonstrations, interactive discussions, and optional activities on Google Classroom.",
       keywords: [
         "supplies",
         "kit",
@@ -137,7 +137,7 @@ function buildFaqItems({
       category: "tech",
       question: "What technology does my child need to join live classes?",
       answer:
-        "Any laptop, desktop computer, Chromebook, or tablet with a modern web browser and a stable internet connection works great. Live classes take place on Google Meet, and class reminders and shared Google Docs live in Google Classroom (one Classroom per division). Headphones and a microphone are helpful for Q&A, while cameras are optional.",
+        "Any laptop, desktop computer, Chromebook, or tablet with a modern web browser and a stable internet connection works great. Live classes take place on Google Meet, and all homework, assignments, quizzes, class materials, instructor feedback, and session recordings live in Google Classroom (one Classroom per division). Headphones and a microphone are helpful for Q&A, while cameras are optional.",
       keywords: [
         "device",
         "computer",
@@ -153,7 +153,7 @@ function buildFaqItems({
       category: "tech",
       question: "Does my child need their own Google account?",
       answer:
-        "No—a student Google email is completely optional. Kids without a Google account are totally welcome! They can join their division's Google Classroom using the division Classroom code on a parent's Google account, and the giant 'Join Class' button on their Student Dashboard also links directly to Google Meet.",
+        "No—a student Google email is completely optional at registration. Kids without their own Google account are totally welcome! They can use their simple website username and password to track attendance, download their Certificate of Completion, and access live Meet links and their division's Google Classroom code (families can open Google Classroom using a parent's Google account whenever needed).",
       keywords: [
         "google",
         "gmail",
@@ -166,17 +166,19 @@ function buildFaqItems({
     {
       id: "student-login-homework",
       category: "tech",
-      question: "How do kids log in and submit homework?",
+      question: "How do kids log in, track attendance, and submit homework?",
       answer:
-        "Students log in on the Ingenium website with the simple username and password you create during registration—no student email inbox required. Homework lives right inside the website with kid-friendly instructions, interactive quizzes, short answers, and optional photo uploads, plus instructor feedback and XP badges. If your child forgets their password, you can reset it anytime from your Parent Dashboard.",
+        "Students log in on the Ingenium website with the simple username and password you create during registration—no student email inbox required. On the website, they tap Join Class (Google Meet), open Google Classroom, check their attendance, and unlock their Certificate of Completion. All homework, assignments, quizzes, materials, feedback, and recordings live directly on Google Classroom. If your child forgets their website password, you can reset it anytime from your Parent Dashboard.",
       keywords: [
         "login",
         "username",
         "password",
         "reset",
         "homework",
-        "badges",
-        "xp",
+        "quizzes",
+        "classroom",
+        "attendance",
+        "certificate",
       ],
     },
 
@@ -186,7 +188,7 @@ function buildFaqItems({
       category: "safety",
       question: "How do you keep Google Meet and Classroom links safe?",
       answer:
-        "Safety is non-negotiable. Google Meet, Google Classroom, and session recording links are never published on public pages or visible in page source. They are only unlocked inside the dashboard for logged-in students whose registrations have been reviewed and approved by our staff. Instructors also use Google Meet host controls during every live session.",
+        "Safety is non-negotiable. Google Meet links, Google Classroom links, Classroom invite codes, and session recordings are never published on public pages or visible in page source. They are only unlocked inside the dashboard for logged-in students whose registrations have been reviewed and approved by our staff. Instructors also use Google Meet host controls during every live session.",
       keywords: [
         "links",
         "security",
@@ -217,7 +219,7 @@ function buildFaqItems({
       category: "safety",
       question: "Are sessions recorded, and will my child appear on camera?",
       answer:
-        "Yes, live sessions are recorded and shared privately with approved students so anyone who misses a day can catch up. Photo and recording consent is completely optional at registration—only students whose parents grant recording consent appear on camera, and any student is welcome to participate with their camera off.",
+        "Yes, live sessions are recorded and shared privately inside your division's Google Classroom for approved students so anyone who misses a day can catch up. Photo and recording consent is completely optional at registration—only students whose parents grant recording consent appear on camera, and any student is welcome to participate with their camera off.",
       keywords: ["recording", "camera", "video", "consent", "photo"],
     },
     {
@@ -243,7 +245,7 @@ function buildFaqItems({
       question:
         "How long are daily sessions, and what if we live outside US Eastern Time?",
       answer:
-        "All three divisions explore the same daily science theme, each in its own dedicated live session slot lasting 1 to 1.5 hours (with an age-tailored agenda and homework mission). Session times are stored in US Eastern Time and automatically displayed in both ET and your local time zone across the Curriculum page and student dashboard.",
+        "All three divisions explore the same daily science theme, each in its own dedicated live session slot lasting 1 to 1.5 hours (with an age-tailored agenda and follow-up activities on Google Classroom). Session times are stored in US Eastern Time and displayed in ET—plus your local time zone automatically whenever you're outside Eastern Time.",
       keywords: [
         "time",
         "timezone",
@@ -258,8 +260,8 @@ function buildFaqItems({
       id: "missed-session-certificate",
       category: "schedule",
       question:
-        "What if my child misses a day—can they still earn badges and a certificate?",
-      answer: `Absolutely! Past days in the Student Dashboard include a "Missed class? Watch the recording" link so your child can watch at their own pace and still complete that day's mission. Students who attend at least ${certificateMinAttendance} of the 10 live sessions unlock a personalized downloadable PDF Certificate of Completion at the end of camp.`,
+        "What if my child misses a day—can they still earn their certificate?",
+      answer: `Absolutely! Session recordings and materials are posted privately in your division's Google Classroom so your child can catch up at their own pace. Students who attend at least ${certificateMinAttendance} of the 10 live sessions unlock a personalized downloadable PDF Certificate of Completion right on our website.`,
       keywords: [
         "missed",
         "absent",

@@ -82,6 +82,9 @@ export const FALLBACK_CAMP_SETTINGS: PublicCampSettings = {
   timezone: "America/New_York",
   contactEmail: "hello@ingeniumscience.example",
   donateEnabled: false,
+  // Legacy keys retained for non-breaking DB compatibility; certificate
+  // eligibility is based solely on attendance (homework, quizzes, materials,
+  // feedback, and recordings live on Google Classroom).
   xpRules: {
     attendance: 50,
     homework_submit: 20,
@@ -362,16 +365,16 @@ function buildFallbackSessions(): readonly PublicSessionRecord[] {
     for (const division of FALLBACK_DIVISIONS) {
       let startClock = "13:00:00-04:00";
       let endClock = "14:30:00-04:00";
-      let agenda = `15 min real-world mystery · 50 min interactive seminar on ${subject.title} · 25 min case study workshop & Q&A`;
+      let agenda = `15 min real-world mystery · 50 min interactive seminar on ${subject.title} · 25 min case study workshop & Google Classroom Q&A`;
 
       if (division.slug === "lower-elementary") {
         startClock = "09:30:00-04:00";
         endClock = "10:30:00-04:00";
-        agenda = `10 min curiosity warm-up · 30 min guided visual story on ${subject.title} · 20 min interactive Q&A and mini-challenge preview`;
+        agenda = `10 min curiosity warm-up · 30 min guided visual story on ${subject.title} · 20 min interactive Q&A and Google Classroom preview`;
       } else if (division.slug === "upper-elementary") {
         startClock = "11:00:00-04:00";
         endClock = "12:00:00-04:00";
-        agenda = `10 min launch puzzle · 35 min deep dive into ${subject.title} · 15 min group discussion and mission briefing`;
+        agenda = `10 min launch puzzle · 35 min deep dive into ${subject.title} · 15 min group discussion and Google Classroom wrap-up`;
       }
 
       sessions.push({

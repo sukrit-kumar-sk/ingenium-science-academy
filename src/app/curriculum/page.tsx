@@ -16,7 +16,7 @@ import { formatCampDateRange, formatCampDateRangeLong } from "@/lib/time";
 export const metadata: Metadata = {
   title: "Curriculum",
   description:
-    "Explore the 10-day Ingenium Science Academy curriculum—Week 1 Discover and Week 2 Apply—with live division schedules in US Eastern and your local time.",
+    "Explore the 10-day Ingenium Science Academy curriculum—Week 1 Discover and Week 2 Apply—with live division schedules in US Eastern Time and Google Classroom activities.",
   openGraph: {
     title: "10-Day Curriculum | Ingenium Science Academy",
     description:
@@ -67,6 +67,8 @@ async function CurriculumContent() {
 
         <Section spacing="compact" blueprint className="pt-4 pb-20 md:pb-24">
           <CurriculumTimeline
+            settings={settings}
+            totalSeatsLeft={totalSeatsLeft}
             subjects={subjects}
             divisions={divisions}
             teachers={teachers}

@@ -197,7 +197,7 @@ export function FeedbackSurveyCard({
               rows={3}
               value={favoritePart}
               onChange={(e) => setFavoritePart(e.target.value)}
-              placeholder="e.g., Astronomy day, earning badges, interactive Q&A..."
+              placeholder="e.g., Astronomy day, Google Classroom activities, interactive Q&A..."
               error={Boolean(errors.favoritePart)}
             />
           </Field>

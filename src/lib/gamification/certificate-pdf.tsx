@@ -18,7 +18,7 @@ export interface CertificatePdfData {
   campDateRangeLabel: string;
   attendedCount: number;
   totalSessions: number;
-  earnedBadgeLabels: string[];
+  earnedBadgeLabels?: string[];
   instructorNames: string[];
   issuedDateLabel: string;
 }
@@ -214,7 +214,7 @@ export function CertificateDocument(props: CertificatePdfData) {
           "Earth & Space Instructor",
         ];
 
-  const badges = props.earnedBadgeLabels.slice(0, 10);
+  const badges = (props.earnedBadgeLabels ?? []).slice(0, 10);
 
   return (
     <Document
@@ -288,7 +288,7 @@ export function CertificateDocument(props: CertificatePdfData) {
               <Text style={styles.presentedLabel}>PROUDLY PRESENTED TO</Text>
               <Text style={styles.studentName}>{props.studentFullName}</Text>
               <Text style={styles.bodyText}>
-                For curiosity, scientific discovery, and completing the virtual
+                For curiosity, active participation, and completing the virtual
                 summer program at {props.campName} ({props.campDateRangeLabel}).
               </Text>
 
@@ -309,7 +309,7 @@ export function CertificateDocument(props: CertificatePdfData) {
               {badges.length > 0 && (
                 <View style={styles.badgesSection}>
                   <Text style={styles.badgesLabel}>
-                    SCIENCE BADGES EARNED ({badges.length})
+                    SCIENCE TOPICS ATTENDED ({badges.length})
                   </Text>
                   <View style={styles.badgesRow}>
                     {badges.map((badgeLabel) => (

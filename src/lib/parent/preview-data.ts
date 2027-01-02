@@ -3,6 +3,7 @@ import {
   FALLBACK_SUBJECTS,
   type PublicCampSettings,
 } from "@/lib/supabase";
+import { isCertificateEligible } from "@/lib/gamification";
 import type { RegistrationStatus } from "@/types";
 
 export interface ParentAnnouncementItem {
@@ -37,6 +38,14 @@ export interface ParentChildBadgeItem {
   unlockHint: string;
 }
 
+export interface ParentChildAttendanceDay {
+  dayNumber: number;
+  date: string;
+  subjectTitle: string;
+  accentColor: string;
+  attended: boolean;
+}
+
 export interface ParentChildOverview {
   id: string;
   firstName: string;
@@ -58,6 +67,7 @@ export interface ParentChildOverview {
   classroomLink: string | null;
   attendanceCount: number;
   totalSessions: number;
+  attendanceDays: ParentChildAttendanceDay[];
   homeworkSubmittedCount: number;
   totalAssignments: number;
   totalXp: number;
@@ -83,77 +93,23 @@ export interface ParentDashboardData {
  * links (zero real PII or live Google Classroom URLs).
  */
 export function getPreviewParentDashboardData(): ParentDashboardData {
-  const mayaBadges: ParentChildBadgeItem[] = FALLBACK_SUBJECTS.map((sub) => {
-    const earned = sub.day_number <= 3;
-    return {
-      badgeKey: `subject-${sub.slug}`,
-      dayNumber: sub.day_number,
-      label: sub.title,
-      accentColor: sub.accent_color,
-      iconName: sub.icon_name,
-      earned,
-      earnedAt: earned ? `Jul ${11 + sub.day_number}` : null,
-      unlockHint: `Attend Day ${sub.day_number} to unlock`,
-    };
-  });
-
-  const leoBadges: ParentChildBadgeItem[] = FALLBACK_SUBJECTS.map((sub) => ({
-    badgeKey: `subject-${sub.slug}`,
+  const mayaDays: ParentChildAttendanceDay[] = FALLBACK_SUBJECTS.map((sub) => ({
     dayNumber: sub.day_number,
-    label: sub.title,
+    date: sub.date,
+    subjectTitle: sub.title,
     accentColor: sub.accent_color,
-    iconName: sub.icon_name,
-    earned: false,
-    earnedAt: null,
-    unlockHint: `Attend Day ${sub.day_number} to unlock`,
+    attended: sub.day_number <= 8,
   }));
 
-  const mayaHomework: ParentChildHomeworkItem[] = [
-    {
-      assignmentId: 101,
-      dayNumber: 1,
-      subjectTitle: "Biology",
-      accentColor: "#34D399",
-      title: "Cell Blueprint Explorer",
-      status: "reviewed",
-      score: 10,
-      feedback: "Wonderful explanation of how mitochondria power living cells!",
-      dueAt: "2027-07-13T15:00:00Z",
-    },
-    {
-      assignmentId: 102,
-      dayNumber: 2,
-      subjectTitle: "Chemistry",
-      accentColor: "#C084FC",
-      title: "Everyday Molecules Lab Log",
-      status: "reviewed",
-      score: 9,
-      feedback: "Great curiosity about kitchen crystal formations!",
-      dueAt: "2027-07-14T15:00:00Z",
-    },
-    {
-      assignmentId: 103,
-      dayNumber: 3,
-      subjectTitle: "Physics",
-      accentColor: "#38D6F5",
-      title: "Forces & Magnetism Challenge",
-      status: "submitted",
-      score: null,
-      feedback: null,
-      dueAt: "2027-07-15T15:00:00Z",
-    },
-    {
-      assignmentId: 104,
-      dayNumber: 4,
-      subjectTitle: "Earth Science",
-      accentColor: "#F59E0B",
-      title: "Plate Tectonics Field Notes",
-      status: "not_started",
-      score: null,
-      feedback: null,
-      dueAt: "2027-07-16T15:00:00Z",
-    },
-  ];
+  const leoDays: ParentChildAttendanceDay[] = FALLBACK_SUBJECTS.map((sub) => ({
+    dayNumber: sub.day_number,
+    date: sub.date,
+    subjectTitle: sub.title,
+    accentColor: sub.accent_color,
+    attended: false,
+  }));
+
+  const mayaAttendedCount = mayaDays.filter((d) => d.attended).length;
 
   const children: ParentChildOverview[] = [
     {
@@ -175,14 +131,18 @@ export function getPreviewParentDashboardData(): ParentDashboardData {
       emergencyContactPhone: "(555) 010-2002",
       classroomCode: "ING-UPP-27",
       classroomLink: "#preview-classroom",
-      attendanceCount: 5,
-      totalSessions: 10,
-      homeworkSubmittedCount: 3,
-      totalAssignments: 10,
-      totalXp: 340,
-      homework: mayaHomework,
-      badges: mayaBadges,
-      certificateUnlocked: false,
+      attendanceCount: mayaAttendedCount,
+      totalSessions: mayaDays.length,
+      attendanceDays: mayaDays,
+      homeworkSubmittedCount: 0,
+      totalAssignments: 0,
+      totalXp: 0,
+      homework: [],
+      badges: [],
+      certificateUnlocked: isCertificateEligible(
+        mayaAttendedCount,
+        FALLBACK_CAMP_SETTINGS.certificateMinAttendance
+      ),
     },
     {
       id: "22222222-1111-4111-8111-000000000011",
@@ -204,12 +164,13 @@ export function getPreviewParentDashboardData(): ParentDashboardData {
       classroomCode: null,
       classroomLink: null,
       attendanceCount: 0,
-      totalSessions: 10,
+      totalSessions: leoDays.length,
+      attendanceDays: leoDays,
       homeworkSubmittedCount: 0,
-      totalAssignments: 10,
+      totalAssignments: 0,
       totalXp: 0,
       homework: [],
-      badges: leoBadges,
+      badges: [],
       certificateUnlocked: false,
     },
   ];
@@ -219,7 +180,7 @@ export function getPreviewParentDashboardData(): ParentDashboardData {
       id: "33333333-1111-4111-8111-000000000001",
       title: "Welcome to Ingenium Science Academy 2027!",
       message:
-        "Approved campers can join their division Google Classroom using the code in the Camp Info card. No hands-on supplies required!",
+        "All homework, quizzes, materials, and class recordings are on Google Classroom. Use this portal to track attendance, download certificates, and access approved Classroom links.",
       actionLabel: "View Curriculum",
       actionHref: "/curriculum",
       divisionId: null,

@@ -9,8 +9,8 @@ export interface StudentXpInputs {
 }
 
 /**
- * Pure XP calculation driven strictly by staff-editable `settings.xp_rules`
- * (TASKS.md J12, agents.md §3).
+ * Pure XP calculation driven strictly by staff-editable `settings.xp_rules`.
+ * Retained for backward compatibility with legacy DB schema & helpers.
  */
 export function calculateStudentXp(inputs: StudentXpInputs): number {
   const safeAttended = Math.max(0, Math.floor(inputs.attendedCount));
@@ -41,22 +41,20 @@ export interface EligibleSubjectBadge {
 }
 
 /**
- * Idempotent badge eligibility rule (TASKS.md J12):
- * A student earns a subject badge when they have BOTH attended that subject's
- * live session AND submitted its homework (submitted or reviewed).
+ * Idempotent attendance-based subject milestone rule.
+ * Since homework, quizzes, and assignments live on Google Classroom, a student
+ * qualifies for a subject milestone badge simply by attending that subject's
+ * live session. `submissionsBySubject` is kept optional for caller compatibility.
  */
 export function evaluateEligibleSubjectBadges(params: {
   subjects: readonly BadgeCandidateSubject[];
   attendanceBySubject: ReadonlySet<number>;
-  submissionsBySubject: ReadonlySet<number>;
+  submissionsBySubject?: ReadonlySet<number>;
 }): EligibleSubjectBadge[] {
   const eligible: EligibleSubjectBadge[] = [];
 
   for (const subject of params.subjects) {
-    if (
-      params.attendanceBySubject.has(subject.id) &&
-      params.submissionsBySubject.has(subject.id)
-    ) {
+    if (params.attendanceBySubject.has(subject.id)) {
       eligible.push({
         subjectId: subject.id,
         badgeKey: `subject-${subject.slug}`,
@@ -71,7 +69,8 @@ export function evaluateEligibleSubjectBadges(params: {
 
 /**
  * Checks whether a student has met the staff-configured attendance threshold
- * to unlock the Certificate of Completion PDF.
+ * (default: 8 of 10 live sessions) to unlock the Certificate of Completion PDF.
+ * Certificate eligibility is based solely on live session attendance.
  */
 export function isCertificateEligible(
   attendedCount: number,

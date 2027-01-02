@@ -459,101 +459,22 @@ export function SettingsManager({
           </div>
         </div>
 
-        {/* XP Rules & Certificate Criteria */}
+        {/* Certificate Eligibility Criteria */}
         <div className="space-y-3 border-t border-white/8 pt-5">
           <div className="flex items-center gap-2 text-sm font-semibold text-gold-400">
             <Award className="size-4" aria-hidden="true" />
-            <span>Badge XP Rules &amp; Certificate Criteria</span>
+            <span>Certificate of Completion Criteria</span>
           </div>
+          <p className="text-xs text-ink-300">
+            Certificate eligibility is based solely on live session attendance.
+            Homework, quizzes, and recordings are managed on Google Classroom.
+          </p>
 
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            <Field
-              id="setting-xp-attendance"
-              label="Attend Session (XP)"
-              error={generalErrors["xpRules.attendance"]}
-            >
-              <Input
-                id="setting-xp-attendance"
-                type="number"
-                min={0}
-                max={500}
-                value={general.xpAttendance}
-                onChange={(e) =>
-                  setGeneral((prev) => ({
-                    ...prev,
-                    xpAttendance: e.target.value,
-                  }))
-                }
-                error={Boolean(generalErrors["xpRules.attendance"])}
-              />
-            </Field>
-
-            <Field
-              id="setting-xp-homework"
-              label="Submit Mission (XP)"
-              error={generalErrors["xpRules.homework_submit"]}
-            >
-              <Input
-                id="setting-xp-homework"
-                type="number"
-                min={0}
-                max={500}
-                value={general.xpHomework}
-                onChange={(e) =>
-                  setGeneral((prev) => ({
-                    ...prev,
-                    xpHomework: e.target.value,
-                  }))
-                }
-                error={Boolean(generalErrors["xpRules.homework_submit"])}
-              />
-            </Field>
-
-            <Field
-              id="setting-xp-quiz"
-              label="Quiz Correct (XP)"
-              error={generalErrors["xpRules.quiz_correct"]}
-            >
-              <Input
-                id="setting-xp-quiz"
-                type="number"
-                min={0}
-                max={200}
-                value={general.xpQuizCorrect}
-                onChange={(e) =>
-                  setGeneral((prev) => ({
-                    ...prev,
-                    xpQuizCorrect: e.target.value,
-                  }))
-                }
-                error={Boolean(generalErrors["xpRules.quiz_correct"])}
-              />
-            </Field>
-
-            <Field
-              id="setting-xp-badge"
-              label="Subject Badge (XP)"
-              error={generalErrors["xpRules.subject_badge"]}
-            >
-              <Input
-                id="setting-xp-badge"
-                type="number"
-                min={0}
-                max={500}
-                value={general.xpSubjectBadge}
-                onChange={(e) =>
-                  setGeneral((prev) => ({
-                    ...prev,
-                    xpSubjectBadge: e.target.value,
-                  }))
-                }
-                error={Boolean(generalErrors["xpRules.subject_badge"])}
-              />
-            </Field>
-
+          <div className="max-w-xs">
             <Field
               id="setting-cert-min"
-              label="Cert Min Days (of 10)"
+              label="Minimum Sessions Attended (of 10)"
+              hint="Default: 8 of 10 live classes."
               error={generalErrors.certificateMinAttendance}
             >
               <Input
@@ -572,6 +493,98 @@ export function SettingsManager({
               />
             </Field>
           </div>
+
+          <details className="rounded-xl border border-white/10 bg-space-900/55 px-4 py-3 text-xs text-ink-300">
+            <summary className="cursor-pointer font-semibold text-ink-300 hover:text-ink-50">
+              Legacy XP settings (preserved for DB compatibility — not shown to
+              students)
+            </summary>
+            <div className="mt-4 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              <Field
+                id="setting-xp-attendance"
+                label="Attend Session (XP)"
+                error={generalErrors["xpRules.attendance"]}
+              >
+                <Input
+                  id="setting-xp-attendance"
+                  type="number"
+                  min={0}
+                  max={500}
+                  value={general.xpAttendance}
+                  onChange={(e) =>
+                    setGeneral((prev) => ({
+                      ...prev,
+                      xpAttendance: e.target.value,
+                    }))
+                  }
+                  error={Boolean(generalErrors["xpRules.attendance"])}
+                />
+              </Field>
+
+              <Field
+                id="setting-xp-homework"
+                label="Submit Mission (XP)"
+                error={generalErrors["xpRules.homework_submit"]}
+              >
+                <Input
+                  id="setting-xp-homework"
+                  type="number"
+                  min={0}
+                  max={500}
+                  value={general.xpHomework}
+                  onChange={(e) =>
+                    setGeneral((prev) => ({
+                      ...prev,
+                      xpHomework: e.target.value,
+                    }))
+                  }
+                  error={Boolean(generalErrors["xpRules.homework_submit"])}
+                />
+              </Field>
+
+              <Field
+                id="setting-xp-quiz"
+                label="Quiz Correct (XP)"
+                error={generalErrors["xpRules.quiz_correct"]}
+              >
+                <Input
+                  id="setting-xp-quiz"
+                  type="number"
+                  min={0}
+                  max={200}
+                  value={general.xpQuizCorrect}
+                  onChange={(e) =>
+                    setGeneral((prev) => ({
+                      ...prev,
+                      xpQuizCorrect: e.target.value,
+                    }))
+                  }
+                  error={Boolean(generalErrors["xpRules.quiz_correct"])}
+                />
+              </Field>
+
+              <Field
+                id="setting-xp-badge"
+                label="Subject Badge (XP)"
+                error={generalErrors["xpRules.subject_badge"]}
+              >
+                <Input
+                  id="setting-xp-badge"
+                  type="number"
+                  min={0}
+                  max={500}
+                  value={general.xpSubjectBadge}
+                  onChange={(e) =>
+                    setGeneral((prev) => ({
+                      ...prev,
+                      xpSubjectBadge: e.target.value,
+                    }))
+                  }
+                  error={Boolean(generalErrors["xpRules.subject_badge"])}
+                />
+              </Field>
+            </div>
+          </details>
         </div>
 
         {/* Donate Toggle & Save */}
@@ -670,7 +683,7 @@ export function SettingsManager({
                 <div className="grid grid-cols-2 gap-3">
                   <Field
                     id={`div-grades-${division.id}`}
-                    label="Recommended Grades"
+                    label="Grade Range"
                     required
                     error={errs.recommended_grades}
                   >

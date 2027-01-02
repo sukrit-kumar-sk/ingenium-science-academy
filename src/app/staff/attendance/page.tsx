@@ -27,7 +27,7 @@ async function StaffAttendanceContent() {
   return (
     <StaffShell
       title="Attendance Grid"
-      description="Toggle daily attendance per division, bulk-mark all students present, and track automatic badge & certificate eligibility."
+      description="Toggle daily attendance per division, bulk-mark all students present, and track Certificate of Completion eligibility."
       isPreview={attendanceData.isPreview}
       pendingCount={pendingCount}
       unreadMessagesCount={unreadMessagesCount}

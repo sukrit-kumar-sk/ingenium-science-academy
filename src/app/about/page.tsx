@@ -98,19 +98,19 @@ const VIRTUAL_CAMP_STEPS = [
     step: "02",
     title: "Join Safely via Student Dashboard",
     description:
-      "Approved students log in to see today's mission and tap one big Join Class button for Google Meet or Open Google Classroom. Class links are never exposed publicly, and a student Google email is always optional.",
+      "Approved students log in to see today's session, tap one big Join Class button for Google Meet, open Google Classroom, and check their attendance. Class links are never exposed publicly, and a student Google email is always optional.",
     icon: Video,
   },
   {
     step: "03",
-    title: "Complete Missions, Earn Badges & Catch Up Anytime",
+    title: "Learn on Google Classroom & Earn Your Certificate",
     description:
-      "After each 1–1.5 hour live session (zero lab supplies or kits needed!), kids can complete interactive missions right on the website, watch private recordings if they miss a day, and earn badges plus a completion certificate.",
+      "All homework, quizzes, class materials, instructor feedback, and private session recordings live in Google Classroom (zero lab supplies or kits needed!). Right on the website, students track their attendance and unlock a personalized Certificate of Completion.",
     icon: Award,
   },
 ] as const;
 
-export default async function AboutPage() {
+async function AboutContent() {
   const { settings, teachers, divisions, totalCapacity, totalSeatsLeft } =
     await getPublicHomeData();
 
@@ -239,8 +239,8 @@ export default async function AboutPage() {
                     no hands-on lab supplies or mailed kits required
                   </strong>
                   . Every session runs live online with interactive visuals,
-                  thought experiments, lively Q&amp;A, and optional online
-                  missions.
+                  thought experiments, lively Q&amp;A, and optional activities
+                  on Google Classroom.
                 </p>
               </div>
             </div>
@@ -322,8 +322,8 @@ export default async function AboutPage() {
               <p className="type-eyebrow">What Guides Us</p>
               <h2 className="type-h2 text-ink-50">Our Three Core Values</h2>
               <p className="text-base text-ink-300">
-                Every lesson, homework challenge, and live discussion is built
-                around making science joyful, meaningful, and safe.
+                Every lesson, Google Classroom activity, and live discussion is
+                built around making science joyful, meaningful, and safe.
               </p>
             </div>
           </Reveal>
@@ -364,9 +364,9 @@ export default async function AboutPage() {
                   Student Scientists Leading Every Mission
                 </h2>
                 <p className="text-base text-ink-300">
-                  Our high school instructors lead live sessions, review student
-                  missions with encouraging feedback, and share what makes their
-                  favorite subjects come alive.
+                  Our high school instructors lead live sessions, share
+                  assignments, quizzes, recordings, and encouraging feedback on
+                  Google Classroom, and bring their favorite subjects to life.
                 </p>
               </div>
               <StatusBadge variant="gold">
@@ -376,70 +376,78 @@ export default async function AboutPage() {
           </Reveal>
 
           <RevealGroup className="grid grid-cols-1 gap-6 md:grid-cols-2">
-            {teachers.map((teacher) => (
-              <RevealItem key={teacher.id}>
-                <TiltCard className="h-full">
-                  <GlassCard
-                    interactive
-                    className="flex h-full flex-col gap-5 p-6 sm:p-7"
-                  >
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                      <Avatar size="xl" goldRing>
-                        {teacher.photo_url ? (
-                          <AvatarImage
-                            src={teacher.photo_url}
-                            alt={`${teacher.name}, ${teacher.role_title}`}
-                          />
-                        ) : null}
-                        <AvatarFallback>
-                          {getInitials(teacher.name)}
-                        </AvatarFallback>
-                      </Avatar>
+            {teachers.map((teacher) => {
+              const teacherInfo = parseTeacherName(teacher.name);
+              return (
+                <RevealItem key={teacher.id}>
+                  <TiltCard className="h-full">
+                    <GlassCard
+                      interactive
+                      className="flex h-full flex-col gap-5 p-6 sm:p-7"
+                    >
+                      <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
+                        <Avatar size="xl" goldRing>
+                          {teacher.photo_url ? (
+                            <AvatarImage
+                              src={teacher.photo_url}
+                              alt={`${teacherInfo.displayName}, ${teacher.role_title}`}
+                            />
+                          ) : null}
+                          <AvatarFallback>
+                            {getInitials(teacherInfo.displayName)}
+                          </AvatarFallback>
+                        </Avatar>
 
-                      <div className="space-y-1">
-                        <h3 className="font-heading text-xl font-bold text-ink-50">
-                          {teacher.name}
-                        </h3>
-                        <p className="text-sm font-medium text-cyan-400">
-                          {teacher.role_title}
-                        </p>
-                      </div>
-                    </div>
-
-                    <p className="text-sm leading-relaxed text-ink-300 sm:text-base">
-                      {teacher.bio}
-                    </p>
-
-                    {teacher.fun_fact && (
-                      <div className="rounded-xl border border-gold-500/20 bg-gold-500/8 px-4 py-3 text-sm text-ink-300">
-                        <span className="font-semibold text-gold-400">
-                          Fun fact:{" "}
-                        </span>
-                        {teacher.fun_fact}
-                      </div>
-                    )}
-
-                    {teacher.subjects.length > 0 && (
-                      <div className="mt-auto space-y-2 border-t border-white/8 pt-4">
-                        <p className="text-xs font-semibold tracking-wider text-ink-300 uppercase">
-                          Subjects Taught
-                        </p>
-                        <div className="flex flex-wrap gap-2">
-                          {teacher.subjects.map((subject) => (
-                            <SubjectPill
-                              key={subject.id}
-                              accentColor={subject.accent_color}
-                            >
-                              Day {subject.day_number} · {subject.title}
-                            </SubjectPill>
-                          ))}
+                        <div className="space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <h3 className="font-heading text-xl font-bold text-ink-50">
+                              {teacherInfo.displayName}
+                            </h3>
+                            {teacherInfo.isPlaceholder && (
+                              <TeacherPlaceholderBadge />
+                            )}
+                          </div>
+                          <p className="text-sm font-medium text-cyan-400">
+                            {teacher.role_title}
+                          </p>
                         </div>
                       </div>
-                    )}
-                  </GlassCard>
-                </TiltCard>
-              </RevealItem>
-            ))}
+
+                      <p className="text-sm leading-relaxed text-ink-300 sm:text-base">
+                        {teacher.bio}
+                      </p>
+
+                      {teacher.fun_fact && (
+                        <div className="rounded-xl border border-gold-500/20 bg-gold-500/8 px-4 py-3 text-sm text-ink-300">
+                          <span className="font-semibold text-gold-400">
+                            Fun fact:{" "}
+                          </span>
+                          {teacher.fun_fact}
+                        </div>
+                      )}
+
+                      {teacher.subjects.length > 0 && (
+                        <div className="mt-auto space-y-2 border-t border-white/8 pt-4">
+                          <p className="text-xs font-semibold tracking-wider text-ink-300 uppercase">
+                            Subjects Taught
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            {teacher.subjects.map((subject) => (
+                              <SubjectPill
+                                key={subject.id}
+                                accentColor={subject.accent_color}
+                              >
+                                Day {subject.day_number} · {subject.title}
+                              </SubjectPill>
+                            ))}
+                          </div>
+                        </div>
+                      )}
+                    </GlassCard>
+                  </TiltCard>
+                </RevealItem>
+              );
+            })}
           </RevealGroup>
         </Section>
 
@@ -542,10 +550,10 @@ export default async function AboutPage() {
 
                   <p className="text-xs leading-relaxed text-ink-300">
                     <strong className="text-ink-50">Privacy promise:</strong>{" "}
-                    Live Google Meet links, Classroom invite codes, and session
-                    recordings are never published on public pages. Only
-                    students with parental photo/recording consent appear on
-                    camera.
+                    Live Google Meet links and Classroom invite codes are never
+                    published on public pages. All homework, quizzes, materials,
+                    and recordings live in Google Classroom, while attendance
+                    and certificates are tracked here.
                   </p>
                 </div>
               </FeaturedCard>

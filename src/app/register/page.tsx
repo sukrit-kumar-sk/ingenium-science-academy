@@ -47,7 +47,7 @@ async function RegisterContent() {
               eyebrow={`Virtual Science Camp · ${dateRangeCompact}`}
               title="Register for Ingenium"
               highlight="Ingenium"
-              subtitle="Sign up as a parent or guardian in 6 quick steps. Free admission, live online sessions, and zero supply kits required."
+              subtitle="Sign up as a parent or guardian in 6 quick steps. Free live sessions on Google Meet, with homework, materials, and recordings on Google Classroom — plus attendance and your Certificate of Completion right here."
             />
           </div>
         </section>

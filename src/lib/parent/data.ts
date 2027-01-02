@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import { getDashboardPathForRole } from "@/lib/auth/constants";
 import { getCurrentUserContext } from "@/lib/auth/session";
+import { isCertificateEligible } from "@/lib/gamification";
 import {
   FALLBACK_CAMP_SETTINGS,
   getPublicCampSettings,
@@ -11,8 +12,7 @@ import { createServerSupabaseClient } from "@/lib/supabase/server";
 import {
   getPreviewParentDashboardData,
   type ParentAnnouncementItem,
-  type ParentChildBadgeItem,
-  type ParentChildHomeworkItem,
+  type ParentChildAttendanceDay,
   type ParentChildOverview,
   type ParentDashboardData,
 } from "./preview-data";
@@ -25,6 +25,9 @@ import {
  *   queries ONLY caller's own children (`parent_id = user.id`), and fetches
  *   Classroom codes/links ONLY via `get_parent_approved_child_links()` for
  *   `status === 'approved'` children (agents.md §4).
+ *
+ * Simplified Google Classroom-first model:
+ * Homework, quizzes, materials, and recordings live on Google Classroom.
  */
 export async function getParentDashboardData(): Promise<ParentDashboardData> {
   const ctx = await getCurrentUserContext();
@@ -76,15 +79,8 @@ export async function getParentDashboardData(): Promise<ParentDashboardData> {
   const rawStudents = studentsRes.data ?? [];
   const studentIds = rawStudents.map((s) => s.id);
   const divisionById = new Map(divisions.map((d) => [d.id, d]));
-  const subjectById = new Map(subjects.map((s) => [s.id, s]));
 
-  const [
-    emergencyRes,
-    attendanceRes,
-    badgesRes,
-    submissionsRes,
-    assignmentsRes,
-  ] =
+  const [emergencyRes, attendanceRes, sessionsRes] =
     studentIds.length > 0
       ? await Promise.all([
           supabase
@@ -93,26 +89,20 @@ export async function getParentDashboardData(): Promise<ParentDashboardData> {
             .in("student_id", studentIds),
           supabase
             .from("attendance")
-            .select("student_id, present")
+            .select("student_id, session_id, present")
             .in("student_id", studentIds),
           supabase
-            .from("badges_earned")
-            .select("student_id, badge_key, subject_id, xp_awarded, earned_at")
-            .in("student_id", studentIds),
-          supabase
-            .from("submissions")
-            .select("student_id, assignment_id, status, score, feedback")
-            .in("student_id", studentIds),
-          supabase
-            .from("assignments")
-            .select("id, subject_id, division_id, title, due_at, is_published")
-            .eq("camp_year", campYear)
-            .eq("is_published", true),
+            .from("sessions")
+            .select("id, subject_id, division_id")
+            .eq("camp_year", campYear),
         ])
-      : [{ data: [] }, { data: [] }, { data: [] }, { data: [] }, { data: [] }];
+      : [{ data: [] }, { data: [] }, { data: [] }];
 
   const emergencyByStudentId = new Map(
     (emergencyRes.data ?? []).map((ec) => [ec.student_id, ec])
+  );
+  const sessionSubjectById = new Map(
+    (sessionsRes.data ?? []).map((sess) => [sess.id, sess.subject_id])
   );
 
   // Fetch protected Classroom codes/links ONLY for approved children via RPC
@@ -146,69 +136,25 @@ export async function getParentDashboardData(): Promise<ParentDashboardData> {
         ? (approvedLinksByStudentId.get(s.id) ?? { code: null, link: null })
         : { code: null, link: null };
 
-    const childAttendance = (attendanceRes.data ?? []).filter(
+    const childPresentRows = (attendanceRes.data ?? []).filter(
       (a) => a.student_id === s.id && a.present
-    ).length;
-
-    const childBadgesEarned = (badgesRes.data ?? []).filter(
-      (b) => b.student_id === s.id
     );
-    const earnedBySubjectId = new Map(
-      childBadgesEarned
-        .filter((b) => b.subject_id !== null)
-        .map((b) => [b.subject_id as number, b])
-    );
+    const childAttendance = childPresentRows.length;
+    const attendedSubjectIds = new Set<number>();
+    for (const row of childPresentRows) {
+      const subjectId = sessionSubjectById.get(row.session_id);
+      if (subjectId !== undefined) {
+        attendedSubjectIds.add(subjectId);
+      }
+    }
 
-    const badges: ParentChildBadgeItem[] = subjects.map((sub) => {
-      const earned = earnedBySubjectId.get(sub.id);
-      return {
-        badgeKey: earned?.badge_key ?? `subject-${sub.slug}`,
-        dayNumber: sub.day_number,
-        label: sub.title,
-        accentColor: sub.accent_color,
-        iconName: sub.icon_name,
-        earned: Boolean(earned),
-        earnedAt: earned?.earned_at ?? null,
-        unlockHint: `Attend Day ${sub.day_number} to unlock`,
-      };
-    });
-
-    const divisionAssignments = (assignmentsRes.data ?? []).filter(
-      (a) => a.division_id === s.division_id
-    );
-    const submissionsByAssignment = new Map(
-      (submissionsRes.data ?? [])
-        .filter((sub) => sub.student_id === s.id)
-        .map((sub) => [sub.assignment_id, sub])
-    );
-
-    const homework: ParentChildHomeworkItem[] = divisionAssignments
-      .map((a) => {
-        const sub = subjectById.get(a.subject_id);
-        const submission = submissionsByAssignment.get(a.id);
-        return {
-          assignmentId: a.id,
-          dayNumber: sub?.day_number ?? 1,
-          subjectTitle: sub?.title ?? "Science Mission",
-          accentColor: sub?.accent_color ?? "#38D6F5",
-          title: a.title,
-          status: submission?.status ?? ("not_started" as const),
-          score: submission?.score ?? null,
-          feedback: submission?.feedback ?? null,
-          dueAt: a.due_at,
-        };
-      })
-      .sort((a, b) => a.dayNumber - b.dayNumber);
-
-    const homeworkSubmittedCount = homework.filter(
-      (h) => h.status === "submitted" || h.status === "reviewed"
-    ).length;
-
-    const badgeXp = childBadgesEarned.reduce((sum, b) => sum + b.xp_awarded, 0);
-    const totalXp =
-      badgeXp +
-      childAttendance * settings.xpRules.attendance +
-      homeworkSubmittedCount * settings.xpRules.homework_submit;
+    const attendanceDays: ParentChildAttendanceDay[] = subjects.map((sub) => ({
+      dayNumber: sub.day_number,
+      date: sub.date,
+      subjectTitle: sub.title,
+      accentColor: sub.accent_color,
+      attended: attendedSubjectIds.has(sub.id),
+    }));
 
     return {
       id: s.id,
@@ -231,15 +177,16 @@ export async function getParentDashboardData(): Promise<ParentDashboardData> {
       classroomLink: approvedLinks.link,
       attendanceCount: childAttendance,
       totalSessions: subjects.length || 10,
-      homeworkSubmittedCount,
-      totalAssignments: Math.max(
-        divisionAssignments.length,
-        subjects.length || 10
+      attendanceDays,
+      homeworkSubmittedCount: 0,
+      totalAssignments: 0,
+      totalXp: 0,
+      homework: [],
+      badges: [],
+      certificateUnlocked: isCertificateEligible(
+        childAttendance,
+        settings.certificateMinAttendance
       ),
-      totalXp,
-      homework,
-      badges,
-      certificateUnlocked: childAttendance >= settings.certificateMinAttendance,
     };
   });
 

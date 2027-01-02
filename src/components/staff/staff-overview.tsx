@@ -3,10 +3,14 @@
 import Link from "next/link";
 import {
   ArrowRight,
-  CalendarDays,
+  Award,
   CheckCircle2,
+  CheckSquare,
   Clock,
+  GraduationCap,
   Mail,
+  Megaphone,
+  Settings,
   Users,
   Video,
 } from "lucide-react";
@@ -26,9 +30,9 @@ export interface StaffOverviewProps {
 }
 
 /**
- * Staff Console Overview (DESIGN.md §9.10):
- * 4 KPI StatCards, Registrations-per-Division breakdown bars, Pending Approvals
- * quick queue, and Upcoming Sessions readiness snapshot.
+ * Staff Console Overview:
+ * Highlights Registrations, Classroom Links, Attendance & Certificate rules,
+ * Announcements, Messages, Settings, and Feedback.
  */
 export function StaffOverview({ data }: StaffOverviewProps) {
   const approvedCount = data.registrations.filter(
@@ -44,6 +48,9 @@ export function StaffOverview({ data }: StaffOverviewProps) {
 
   const totalCapacity = data.divisions.reduce((sum, d) => sum + d.capacity, 0);
   const activeEnrolled = approvedCount + pendingRegistrations.length;
+  const classroomsConfigured = data.divisions.filter((d) =>
+    Boolean(d.classroom_link)
+  ).length;
 
   const subjectById = new Map(data.subjects.map((s) => [s.id, s]));
   const divisionById = new Map(data.divisions.map((d) => [d.id, d]));
@@ -57,7 +64,7 @@ export function StaffOverview({ data }: StaffOverviewProps) {
         <StatCard
           label="Registered"
           value={`${activeEnrolled}/${totalCapacity}`}
-          subtext={`${approvedCount} approved · ${Math.max(totalCapacity - activeEnrolled, 0)} seats open`}
+          subtext={`${approvedCount} approved · ${waitlistCount} waitlisted`}
           accent="gold"
           icon={<Users className="size-5" aria-hidden="true" />}
         />
@@ -73,11 +80,11 @@ export function StaffOverview({ data }: StaffOverviewProps) {
           icon={<Clock className="size-5" aria-hidden="true" />}
         />
         <StatCard
-          label="Waitlisted"
-          value={waitlistCount}
-          subtext="Notified if a seat opens"
+          label="Google Classrooms"
+          value={`${classroomsConfigured}/${data.divisions.length}`}
+          subtext={`Cert goal: ≥ ${data.settings.certificateMinAttendance}/10 attended`}
           accent="cyan"
-          icon={<CalendarDays className="size-5" aria-hidden="true" />}
+          icon={<GraduationCap className="size-5" aria-hidden="true" />}
         />
         <StatCard
           label="Unread Messages"
@@ -87,6 +94,64 @@ export function StaffOverview({ data }: StaffOverviewProps) {
           icon={<Mail className="size-5" aria-hidden="true" />}
         />
       </div>
+
+      {/* Google Classroom-First Quick Actions Strip */}
+      <GlassCard className="p-5">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+          <div className="space-y-1">
+            <div className="flex items-center gap-2 text-cyan-400">
+              <GraduationCap className="size-4" aria-hidden="true" />
+              <p className="type-eyebrow">Workflow</p>
+            </div>
+            <h2 className="font-heading text-base font-semibold text-ink-50">
+              Homework, Quizzes &amp; Recordings Live on Google Classroom
+            </h2>
+            <p className="text-xs text-ink-300">
+              Use this console for registrations, Classroom &amp; Meet links,
+              daily attendance, Certificates of Completion, announcements, and
+              settings.
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="secondary"
+              size="sm"
+              leadingIcon={
+                <CheckSquare className="size-4" aria-hidden="true" />
+              }
+              asChild
+            >
+              <Link href="/staff/attendance">Take Attendance</Link>
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              leadingIcon={
+                <GraduationCap className="size-4" aria-hidden="true" />
+              }
+              asChild
+            >
+              <Link href="/staff/homework">Google Classroom Hub</Link>
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              leadingIcon={<Megaphone className="size-4" aria-hidden="true" />}
+              asChild
+            >
+              <Link href="/staff/announcements">Announcements</Link>
+            </Button>
+            <Button
+              variant="secondary"
+              size="sm"
+              leadingIcon={<Award className="size-4" aria-hidden="true" />}
+              asChild
+            >
+              <Link href="/staff/settings">Cert Rules</Link>
+            </Button>
+          </div>
+        </div>
+      </GlassCard>
 
       {/* Main 2-column grid: Division Enrollment + Pending Queue */}
       <div className="grid grid-cols-1 gap-6 xl:grid-cols-12">
@@ -101,7 +166,12 @@ export function StaffOverview({ data }: StaffOverviewProps) {
                 Approved + pending seats compared against division capacity
               </p>
             </div>
-            <Button variant="ghost" size="sm" asChild>
+            <Button
+              variant="ghost"
+              size="sm"
+              leadingIcon={<Settings className="size-3.5" aria-hidden="true" />}
+              asChild
+            >
               <Link href="/staff/settings">Edit Capacities</Link>
             </Button>
           </div>
@@ -229,10 +299,11 @@ export function StaffOverview({ data }: StaffOverviewProps) {
         <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h2 className="font-heading text-lg font-semibold text-ink-50">
-              Upcoming Camp Sessions
+              Schedule &amp; Classroom Links
             </h2>
             <p className="text-xs text-ink-300">
-              Live Eastern Time slots and private Meet / Classroom link status
+              Live Eastern Time slots and private Google Meet / Classroom link
+              readiness
             </p>
           </div>
           <Button
@@ -279,17 +350,21 @@ export function StaffOverview({ data }: StaffOverviewProps) {
                     <td className="py-2.5">
                       <div className="flex flex-wrap items-center gap-1.5">
                         <StatusBadge
+                          variant={sess.classroom_link ? "info" : "neutral"}
+                        >
+                          <GraduationCap
+                            className="size-3"
+                            aria-hidden="true"
+                          />
+                          {sess.classroom_link
+                            ? "Classroom Set"
+                            : "No Classroom"}
+                        </StatusBadge>
+                        <StatusBadge
                           variant={sess.meet_link ? "approved" : "neutral"}
                         >
                           <Video className="size-3" aria-hidden="true" />
                           {sess.meet_link ? "Meet Set" : "No Meet"}
-                        </StatusBadge>
-                        <StatusBadge
-                          variant={sess.classroom_link ? "info" : "neutral"}
-                        >
-                          {sess.classroom_link
-                            ? "Classroom Set"
-                            : "No Classroom"}
                         </StatusBadge>
                       </div>
                     </td>

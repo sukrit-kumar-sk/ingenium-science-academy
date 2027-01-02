@@ -38,6 +38,10 @@ import {
 import { FlipCountdown } from "@/components/marketing/flip-countdown";
 import { RegistrationCtaBanner } from "@/components/marketing/registration-cta-banner";
 import { ScientistQuiz } from "@/components/marketing/scientist-quiz";
+import {
+  parseTeacherName,
+  TeacherPlaceholderBadge,
+} from "@/components/marketing/teacher-display";
 import { AtomHero } from "@/components/three";
 import {
   Accordion,
@@ -136,16 +140,16 @@ const HOW_IT_WORKS_STEPS = [
   {
     number: "03",
     icon: Video,
-    title: "Join Class Daily",
+    title: "Join Class & Classroom",
     description:
-      "Students log in to Mission Control for one giant 'Join Class' button and fun follow-up missions.",
+      "Students log in for one giant 'Join Class' button (Google Meet) and direct access to Google Classroom.",
   },
   {
     number: "04",
     icon: Award,
-    title: "Earn Badges & Certificate",
+    title: "Attendance & Certificate",
     description:
-      "Collect subject badges, level up XP from Cadet to Legend, and unlock a completion certificate.",
+      "Complete homework and quizzes on Google Classroom, track your daily attendance here, and earn your Certificate of Completion.",
   },
 ] as const;
 
@@ -160,19 +164,19 @@ const FAQ_TEASER_ITEMS = [
     value: "experiments",
     question: "Do we need lab supplies or hands-on experiment materials?",
     answer:
-      "No hands-on experiments are required at home. Every session focuses on interactive visual lessons, live demonstrations, discussions, and fun digital missions — all your child needs is a computer or tablet with internet access.",
+      "No hands-on experiments are required at home. Every session focuses on interactive visual lessons, live demonstrations, discussions, and optional digital activities on Google Classroom — all your child needs is a computer or tablet with internet access.",
   },
   {
     value: "google",
     question: "Does my child need a Google account to participate?",
     answer:
-      "No! A student Google account is completely optional. Every student gets a simple username and password to access their dashboard, homework, badges, and recordings right on our website.",
+      "No! A student Google email is completely optional at registration. Every student gets a simple username and password on our website to track attendance, download their Certificate of Completion, and open live Meet and Google Classroom links (families can access Google Classroom with a parent's Google account whenever needed).",
   },
   {
     value: "recordings",
     question: "What if we miss a day? Are sessions recorded?",
     answer:
-      "Yes. Live sessions are recorded and posted privately inside the logged-in student dashboard for approved students only. Only students with explicit parent photo/recording consent appear on camera.",
+      "Yes. Live sessions are recorded and posted privately inside your division's Google Classroom for approved students only. Only students with explicit parent photo/recording consent appear on camera.",
   },
 ] as const;
 
@@ -590,7 +594,7 @@ async function HomeContent() {
                         </h3>
                         {teacher && (
                           <p className="mt-2 text-xs text-ink-300">
-                            with {teacher.name}
+                            with {parseTeacherName(teacher.name).displayName}
                           </p>
                         )}
                       </div>
@@ -760,49 +764,57 @@ async function HomeContent() {
           </Reveal>
 
           <RevealGroup className="mt-10 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {teachers.map((teacher) => (
-              <RevealItem key={teacher.id}>
-                <TiltCard className="h-full">
-                  <GlassCard className="flex h-full flex-col items-center p-6 text-center">
-                    <Avatar size="xl" goldRing>
-                      {teacher.photo_url && (
-                        <AvatarImage
-                          src={teacher.photo_url}
-                          alt={teacher.name}
-                        />
-                      )}
-                      <AvatarFallback>
-                        {getInitials(teacher.name)}
-                      </AvatarFallback>
-                    </Avatar>
+            {teachers.map((teacher) => {
+              const teacherInfo = parseTeacherName(teacher.name);
+              return (
+                <RevealItem key={teacher.id}>
+                  <TiltCard className="h-full">
+                    <GlassCard className="flex h-full flex-col items-center p-6 text-center">
+                      <Avatar size="xl" goldRing>
+                        {teacher.photo_url && (
+                          <AvatarImage
+                            src={teacher.photo_url}
+                            alt={teacherInfo.displayName}
+                          />
+                        )}
+                        <AvatarFallback>
+                          {getInitials(teacherInfo.displayName)}
+                        </AvatarFallback>
+                      </Avatar>
 
-                    <h3 className="mt-4 font-heading text-lg font-semibold text-ink-50">
-                      {teacher.name}
-                    </h3>
-                    <p className="mt-0.5 text-xs font-semibold tracking-[0.06em] text-cyan-400 uppercase">
-                      {teacher.role_title}
-                    </p>
-
-                    <p className="type-small mt-3 line-clamp-3 text-ink-300">
-                      {teacher.bio}
-                    </p>
-
-                    {teacher.subjects.length > 0 && (
-                      <div className="mt-4 flex flex-wrap justify-center gap-1.5 pt-2">
-                        {teacher.subjects.map((subj) => (
-                          <SubjectPill
-                            key={subj.id}
-                            accentColor={subj.accent_color}
-                          >
-                            {subj.title}
-                          </SubjectPill>
-                        ))}
+                      <div className="mt-4 flex flex-wrap items-center justify-center gap-1.5">
+                        <h3 className="font-heading text-lg font-semibold text-ink-50">
+                          {teacherInfo.displayName}
+                        </h3>
+                        {teacherInfo.isPlaceholder && (
+                          <TeacherPlaceholderBadge />
+                        )}
                       </div>
-                    )}
-                  </GlassCard>
-                </TiltCard>
-              </RevealItem>
-            ))}
+                      <p className="mt-0.5 text-xs font-semibold tracking-[0.06em] text-cyan-400 uppercase">
+                        {teacher.role_title}
+                      </p>
+
+                      <p className="type-small mt-3 line-clamp-3 text-ink-300">
+                        {teacher.bio}
+                      </p>
+
+                      {teacher.subjects.length > 0 && (
+                        <div className="mt-4 flex flex-wrap justify-center gap-1.5 pt-2">
+                          {teacher.subjects.map((subj) => (
+                            <SubjectPill
+                              key={subj.id}
+                              accentColor={subj.accent_color}
+                            >
+                              {subj.title}
+                            </SubjectPill>
+                          ))}
+                        </div>
+                      )}
+                    </GlassCard>
+                  </TiltCard>
+                </RevealItem>
+              );
+            })}
           </RevealGroup>
         </Section>
 

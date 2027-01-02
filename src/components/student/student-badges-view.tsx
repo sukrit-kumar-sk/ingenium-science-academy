@@ -1,21 +1,25 @@
 "use client";
 
-import { useState } from "react";
-import { CheckCircle2, Sparkles } from "lucide-react";
-import { EmptyState } from "@/components/layout";
+import {
+  Award,
+  CalendarCheck,
+  CheckCircle2,
+  Circle,
+  Download,
+  ExternalLink,
+  GraduationCap,
+} from "lucide-react";
 import {
   Button,
   FeaturedCard,
   GlassCard,
   ProgressRing,
   StatusBadge,
-  SubjectBadge,
-  XpLevelBadge,
+  toast,
 } from "@/components/ui";
 import type { StudentDashboardData } from "@/lib/student";
-import { getXpProgress, XP_LEVELS } from "@/lib/utils";
+import { formatDayShort } from "@/lib/time";
 import { cn } from "@/lib/utils";
-import { BadgeCelebration, type CelebratedBadge } from "./badge-celebration";
 import { StudentShell } from "./student-shell";
 import { StudentSubjectIcon } from "./subject-icon";
 
@@ -24,180 +28,251 @@ export interface StudentBadgesViewProps {
 }
 
 /**
- * Student Badges & XP Ladder Page (DESIGN.md §8 & §9.7):
- * Animated XP ProgressRing, 5-tier XP level ladder (Cadet -> Ingenium Legend),
- * and full 10-subject hexagonal SubjectBadge showcase (earned & locked states).
+ * Student Attendance & Certificate of Completion Page (`/student/badges`).
+ * Clean, kid-friendly progress tracker based solely on live session attendance.
  */
 export function StudentBadgesView({ data }: StudentBadgesViewProps) {
-  const [celebrating, setCelebrating] = useState<CelebratedBadge | null>(null);
-  const xpProgress = getXpProgress(data.totalXp);
-  const earnedCount = data.badges.filter((b) => b.earned).length;
-  const pendingHomeworkCount = data.homework.filter(
-    (h) => h.status === "not_started" || h.status === "draft"
-  ).length;
-  const sampleBadge = data.badges.find((b) => b.earned) ?? data.badges[0];
+  const minAttendance = data.campSettings.certificateMinAttendance;
+  const remaining = Math.max(minAttendance - data.attendedCount, 0);
+  const progressPercent = Math.min(
+    100,
+    Math.round((data.attendedCount / Math.max(1, minAttendance)) * 100)
+  );
+  const certificateUrl = data.isPreview
+    ? "/api/certificate/preview?preview=1"
+    : "/api/certificate/me";
+
+  const handleClassroomClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (!data.classroomLink || data.classroomLink.startsWith("#preview-")) {
+      e.preventDefault();
+      toast.info(
+        "Preview Mode: Your real Google Classroom link unlocks once camp staff share it!"
+      );
+    }
+  };
 
   return (
     <StudentShell
       isPreview={data.isPreview}
-      pendingHomeworkCount={pendingHomeworkCount}
+      classroomLink={data.classroomLink}
+      classroomCode={data.classroomCode}
       header={
         <div>
-          <p className="type-eyebrow">Achievements &amp; XP</p>
-          <h1 className="type-h1 mt-1 text-ink-50">My Science Badges</h1>
+          <p className="type-eyebrow">Attendance &amp; Certificate</p>
+          <h1 className="type-h1 mt-1 text-ink-50">
+            My Certificate of Completion
+          </h1>
           <p className="mt-1 text-[18px] text-ink-300">
-            Attend live classes and finish missions to earn XP and unlock all 10
-            subject badges!
+            Come to at least {minAttendance} of {data.totalSessions} live
+            classes to earn your certificate!
           </p>
         </div>
       }
     >
       <div className="flex flex-col gap-6">
-        {/* XP Ring & 5-Tier Level Ladder */}
+        {/* Main Certificate Card */}
         <FeaturedCard className="p-6 sm:p-8">
           <div className="flex flex-col items-center gap-6 md:flex-row md:items-center">
             <ProgressRing
-              value={xpProgress.progressPercent}
+              value={progressPercent}
               max={100}
-              size={132}
-              strokeWidth={10}
-              valueLabel={`${data.totalXp}`}
-              sublabel="TOTAL XP"
+              size={136}
+              strokeWidth={11}
+              valueLabel={`${data.attendedCount}/${minAttendance}`}
+              sublabel="CLASSES"
             />
 
             <div className="flex flex-1 flex-col items-center text-center md:items-start md:text-left">
-              <XpLevelBadge xp={data.totalXp} showXp={false} size="md" />
+              <StatusBadge
+                variant={data.certificateEligible ? "approved" : "gold"}
+                dot
+              >
+                {data.certificateEligible
+                  ? "Certificate Unlocked!"
+                  : `${remaining} more ${remaining === 1 ? "class" : "classes"} needed`}
+              </StatusBadge>
+
               <h2 className="type-h2 mt-3 text-ink-50">
-                {xpProgress.currentLevel.name}
+                {data.certificateEligible
+                  ? `Way to go, ${data.studentFirstName}!`
+                  : "Keep coming to live class!"}
               </h2>
-              <p className="mt-1 text-[18px] text-ink-300">
-                {xpProgress.currentLevel.tagline}
+              <p className="mt-2 max-w-xl text-[18px] leading-relaxed text-ink-300">
+                {data.certificateEligible
+                  ? `You attended ${data.attendedCount} of ${data.totalSessions} classes. Click below to download your Certificate of Completion!`
+                  : `You have attended ${data.attendedCount} of ${data.totalSessions} classes so far. Your certificate unlocks automatically at ${minAttendance} classes!`}
               </p>
-              <p className="mt-2 inline-flex items-center gap-2 text-base font-semibold text-gold-400">
-                <Sparkles className="size-4" aria-hidden="true" />
-                <span>
-                  {xpProgress.nextLevel
-                    ? `${xpProgress.xpNeededForNext} more XP to reach ${xpProgress.nextLevel.name}!`
-                    : "You reached the highest Ingenium rank!"}
-                </span>
-              </p>
+
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-3 md:justify-start">
+                {data.certificateEligible || data.isPreview ? (
+                  <Button
+                    variant="primary"
+                    size="student"
+                    leadingIcon={
+                      <Award className="size-6" aria-hidden="true" />
+                    }
+                    trailingIcon={
+                      <Download className="size-5" aria-hidden="true" />
+                    }
+                    className="min-h-[60px] text-[18px] shadow-glow-gold"
+                    asChild
+                  >
+                    <a
+                      href={certificateUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                    >
+                      {data.certificateEligible
+                        ? "Download Certificate (PDF)"
+                        : "Preview Sample Certificate (PDF)"}
+                    </a>
+                  </Button>
+                ) : (
+                  <Button
+                    variant="secondary"
+                    size="student"
+                    disabled
+                    leadingIcon={
+                      <Award className="size-5" aria-hidden="true" />
+                    }
+                    className="min-h-[56px] text-[18px]"
+                  >
+                    Unlocks at {minAttendance} Classes
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
-
-          {/* 5-tier XP level ladder */}
-          <ol
-            aria-label="XP level progression"
-            className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-5"
-          >
-            {XP_LEVELS.map((lvl) => {
-              const reached = data.totalXp >= lvl.minXp;
-              const isCurrent = xpProgress.currentLevel.key === lvl.key;
-              return (
-                <li
-                  key={lvl.key}
-                  className={cn(
-                    "flex flex-col items-center rounded-2xl border p-3.5 text-center",
-                    isCurrent
-                      ? "border-gold-500 bg-gold-500/12 shadow-glow-gold"
-                      : reached
-                        ? "border-success/35 bg-success/10"
-                        : "border-white/8 bg-space-900/60"
-                  )}
-                >
-                  <div className="flex items-center gap-1.5">
-                    {reached && (
-                      <CheckCircle2
-                        className="size-4 text-success"
-                        aria-hidden="true"
-                      />
-                    )}
-                    <span className="font-heading text-base font-semibold text-ink-50">
-                      {lvl.name}
-                    </span>
-                  </div>
-                  <span className="mt-1 text-xs font-semibold text-cyan-400 tabular-nums">
-                    {lvl.minXp} XP
-                  </span>
-                </li>
-              );
-            })}
-          </ol>
         </FeaturedCard>
 
-        {/* Full 10-Subject Hexagonal Badge Grid */}
+        {/* 10-Day Attendance Checklist */}
         <GlassCard className="p-6 sm:p-8">
           <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="type-h2 text-ink-50">10 Subject Badges</h2>
-              <p className="mt-1 text-[18px] text-ink-300">
-                Collect a hexagon badge for every camp day you complete!
-              </p>
+            <div className="flex items-center gap-3">
+              <span
+                aria-hidden="true"
+                className="flex size-11 items-center justify-center rounded-xl bg-success/15 text-success"
+              >
+                <CalendarCheck className="size-6" />
+              </span>
+              <div>
+                <h2 className="type-h2 text-ink-50">My Attendance Record</h2>
+                <p className="text-[18px] text-ink-300">
+                  Every live class your teacher checks off appears right here.
+                </p>
+              </div>
             </div>
-            <div className="flex flex-wrap items-center gap-3">
-              <StatusBadge variant="gold" dot>
-                {earnedCount} of {data.badges.length} unlocked
-              </StatusBadge>
-              {data.isPreview && sampleBadge && (
-                <Button
-                  type="button"
-                  variant="secondary"
-                  size="sm"
-                  leadingIcon={
-                    <Sparkles className="size-4" aria-hidden="true" />
-                  }
-                  onClick={() =>
-                    setCelebrating({
-                      label: sampleBadge.label,
-                      accentColor: sampleBadge.accentColor,
-                      iconName: sampleBadge.iconName,
-                      xpAwarded: 40,
-                    })
-                  }
-                >
-                  Test Celebration
-                </Button>
-              )}
+            <StatusBadge variant="approved" dot>
+              {data.attendedCount} of {data.totalSessions} attended
+            </StatusBadge>
+          </div>
+
+          <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
+            {data.missions.map((day) => (
+              <div
+                key={day.dayNumber}
+                className={cn(
+                  "flex flex-col justify-between gap-3 rounded-2xl border p-4",
+                  day.attended
+                    ? "border-success/40 bg-success/10"
+                    : "border-white/10 bg-space-900/60"
+                )}
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span
+                    aria-hidden="true"
+                    className="inline-flex size-10 items-center justify-center rounded-xl"
+                    style={{
+                      backgroundColor: `${day.accentColor}22`,
+                      color: day.accentColor,
+                    }}
+                  >
+                    <StudentSubjectIcon
+                      name={day.iconName}
+                      className="size-5"
+                    />
+                  </span>
+                  {day.attended ? (
+                    <CheckCircle2
+                      className="size-6 text-success"
+                      aria-hidden="true"
+                    />
+                  ) : (
+                    <Circle
+                      className="size-6 text-space-600"
+                      aria-hidden="true"
+                    />
+                  )}
+                </div>
+
+                <div>
+                  <p className="text-xs font-semibold tracking-wider text-cyan-400 uppercase">
+                    Day {day.dayNumber} · {formatDayShort(day.date)}
+                  </p>
+                  <p className="mt-1 font-heading text-[18px] font-semibold text-ink-50">
+                    {day.subjectTitle}
+                  </p>
+                  <p
+                    className={cn(
+                      "mt-1 text-sm font-semibold",
+                      day.attended ? "text-success" : "text-ink-300"
+                    )}
+                  >
+                    {day.attended ? "Attended!" : "Not checked off yet"}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </GlassCard>
+
+        {/* Friendly Google Classroom Reminder */}
+        <GlassCard className="flex flex-col items-start justify-between gap-4 p-6 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-4">
+            <span
+              aria-hidden="true"
+              className="inline-flex size-14 shrink-0 items-center justify-center rounded-2xl bg-cyan-400/15 text-cyan-400"
+            >
+              <GraduationCap className="size-7" strokeWidth={1.75} />
+            </span>
+            <div>
+              <h2 className="type-h3 text-ink-50">
+                Looking for homework, quizzes, or recordings?
+              </h2>
+              <p className="text-[18px] text-ink-300">
+                Everything from class is waiting for you on Google Classroom!
+              </p>
             </div>
           </div>
 
-          {data.badges.length === 0 ? (
-            <EmptyState
-              variant="badges"
-              title="Your badge case is ready!"
-              description="Attend your first live class to unlock your very first hexagon badge."
-            />
-          ) : (
-            <div className="grid grid-cols-2 gap-5 sm:grid-cols-3 lg:grid-cols-5">
-              {data.badges.map((badge) => (
-                <div
-                  key={badge.badgeKey}
-                  className="flex flex-col items-center rounded-2xl border border-white/8 bg-space-900/55 p-4 text-center"
-                >
-                  <SubjectBadge
-                    label={badge.label}
-                    accentColor={badge.accentColor}
-                    earned={badge.earned}
-                    earnedDate={badge.earnedDate ?? undefined}
-                    unlockHint={badge.unlockHint}
-                    size="md"
-                    icon={
-                      <StudentSubjectIcon
-                        name={badge.iconName}
-                        className="size-7"
-                      />
-                    }
-                  />
-                </div>
-              ))}
-            </div>
-          )}
+          <Button
+            variant="secondary"
+            size="student"
+            trailingIcon={
+              <ExternalLink className="size-5" aria-hidden="true" />
+            }
+            className="w-full text-[18px] sm:w-auto"
+            asChild
+          >
+            <a
+              href={data.classroomLink ?? "#preview-classroom"}
+              target={
+                data.classroomLink && !data.classroomLink.startsWith("#")
+                  ? "_blank"
+                  : undefined
+              }
+              rel={
+                data.classroomLink && !data.classroomLink.startsWith("#")
+                  ? "noopener noreferrer"
+                  : undefined
+              }
+              onClick={handleClassroomClick}
+            >
+              Open Classroom
+            </a>
+          </Button>
         </GlassCard>
       </div>
-
-      <BadgeCelebration
-        badge={celebrating}
-        onClose={() => setCelebrating(null)}
-      />
     </StudentShell>
   );
 }
